@@ -12,9 +12,8 @@
 #
 #     w = q̄ (R² - r²) / (64 D) * ((5 + ν)/(1 + ν) R² - r²)
 #
-# This closed form has a non-zero slope at r = R, so it is the
-# simply-supported solution used in circle.tex.
-# Outer circle Γᵒ: w = 0, Mₙ = M̄ (natural).
+# The closed form is the clamped circular plate solution used in circle.tex.
+# Outer circle Γᵒ: w = 0 and θₙ = 0 (both essential).
 #
 # Run from the project root:
 #
@@ -32,7 +31,6 @@ import ApproxOperator.GmshImport:
 import ApproxOperator.KirchhoffPlate:
     ∫MC⁻¹MdΩ, ∫∇²MwdΩ,
     ∫VwdΓ, ∫MθdΓ, wP,
-    ∫θₙMₙₙdΓ,
     ∫wqdΩ, L₂, H₁, Hₑ
 import ApproxOperator.MindlinPlate: ∫αwwdΓ
 import BenchmarkExample
@@ -78,18 +76,17 @@ const ν       = 0.3
 const q̄₀     = 1.28e6
 const post_order = 12
 
-const Acoef = (5.0 + ν)/(1.0 + ν)
 const Ccoef = q̄₀/(64.0*D)
 
 r²(x, y) = x^2 + y^2
 
-# Simply supported closed form (circle.tex)
-w(x, y)      = Ccoef*(R^2 - r²(x, y))*(Acoef*R^2 - r²(x, y))
-w₁(x, y)     = 2.0*Ccoef*x*(-(1.0 + Acoef)*R^2 + 2.0*r²(x, y))
-w₂(x, y)     = 2.0*Ccoef*y*(-(1.0 + Acoef)*R^2 + 2.0*r²(x, y))
-w₁₁(x, y)    = 2.0*Ccoef*(-(1.0 + Acoef)*R^2 + 2.0*r²(x, y) + 4.0*x^2)
+# Clamped closed form (circle.tex)
+w(x, y)      = Ccoef*(R^2 - r²(x, y))^2
+w₁(x, y)     = 4.0*Ccoef*x*(r²(x, y) - R^2)
+w₂(x, y)     = 4.0*Ccoef*y*(r²(x, y) - R^2)
+w₁₁(x, y)    = 4.0*Ccoef*(r²(x, y) - R^2 + 2.0*x^2)
 w₁₂(x, y)    = 8.0*Ccoef*x*y
-w₂₂(x, y)    = 2.0*Ccoef*(-(1.0 + Acoef)*R^2 + 2.0*r²(x, y) + 4.0*y^2)
+w₂₂(x, y)    = 4.0*Ccoef*(r²(x, y) - R^2 + 2.0*y^2)
 
 # Exact bending moments of the selected closed form.
 M₁₁(x, y) = -D*(w₁₁(x, y) + ν*w₂₂(x, y))
@@ -271,21 +268,19 @@ function run_case(p::Int, q::Int, ndiv::Int)
         op(kᵐʷ)
     end
 
-    # --- essential boundary: simply supported outer circle ---------------
-    # Γ_w: w = 0 and natural Mₙ = M̄.
+    # --- essential boundary: clamped outer circle -------------------------
+    # Γ_w: w = 0 and θₙ = 0.
     Γ_w_elems = Any[]
 
     for tag in entities["Γᵒ"].second
         Γw = getElements(nodes, 1 => [tag], wtype(p), GL5, sp; normal = true)
         Γm = getElements(1 => [tag], entities["Γ"], elements_Γ_m)
-        prescribe!(Γw, :w => w, :g => w, :M => M)
+        prescribe!(Γw, :w => w, :g => w, :θ => θ)
         set∇𝝭!(Γw)
         (∫VwdΓ => (Γm, Γw))(kᵐʷ, fᵐ)
         (wP    => (Γm, Γw))(kᵐʷ, fᵐ)
+        (∫MθdΓ => (Γm, Γw))(kᵐʷ, fᵐ)
         push!(Γ_w_elems, Γw)
-
-        # Natural boundary Mₙ = M̄ on the outer circle.
-        (∫θₙMₙₙdΓ => Γw)(fʷ)
     end
 
     # --- penalty for the constant moment field (q = 0) -------------------
@@ -414,7 +409,7 @@ function write_results(rows, outbase = default_outbase())
         item = ["method", "BC", "R", "D", "nu", "q0", "q definition",
                 "error norm", "support"],
         value = ["RKGSI (mixed HR)",
-                 "Γᵒ: w=0, Mₙ=M̄ (simply supported)",
+                 "Γᵒ: w=0, θₙ=0 (clamped)",
                  string(R), string(D), string(ν), string(q̄₀),
                  "q = piecewise moment degree; integration order = q + 2",
                  "H2 = He = relative energy norm of w - w^h",
@@ -478,7 +473,7 @@ function main()
     ndiv = parse(Int, get(ARGS, 3, "8"))
     ensure_mesh(ndiv)
     r = run_case(p, q, ndiv)
-    @printf("Full circular plate (simply supported): p = %d, q = %d, ndiv = %d\n",
+    @printf("Full circular plate (clamped): p = %d, q = %d, ndiv = %d\n",
             r.p, r.q, r.ndiv)
     @printf("  nodes = %d, cells = %d, M dofs = %d\n", r.nʷ, r.nₑ, r.n_moment_dofs)
     @printf("  L2 = %.6e\n", r.L2)

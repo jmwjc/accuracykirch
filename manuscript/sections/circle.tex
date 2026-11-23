@@ -1,4 +1,5 @@
-Consider a circular plate under a uniform transverse load of $\bar q = 1.28\times 10^6$, the boundary of the plate is simply supported.
+\subsection{Clamped circular plate under a uniform transverse load}
+Consider a circular plate under a uniform transverse load of $\bar q = 1.28\times 10^6$, the boundary of the plate is clamped.
 The material parameters of this plate is that $\bar D = 2\times 10^4$, $\nu = 0.3$.
 The radius of the plate is $R=5$.
 The plate occupies the full circular domain
@@ -9,9 +10,9 @@ whose boundary is the circle
 \begin{equation}\label{circle_outer_edge}
 	\Gamma = \left\{ \left(x,y\right) \mid x^2+y^2=R^2 \right\}
 \end{equation}
-The simply supported condition is imposed on $\Gamma$ as
+The clamped condition is imposed on $\Gamma$ as
 \begin{equation}\label{circle_outer_bc}
-	w = 0, \quad M_n(w) = 0 \quad \textrm{on}\;\Gamma
+	w = 0, \quad \theta_n(w) = 0 \quad \textrm{on}\;\Gamma
 \end{equation}
 The corresponding meshfree discretization of the circular plate is shown in Fig. \ref{fig:circle_mesh}.
 
@@ -23,8 +24,8 @@ The corresponding meshfree discretization of the circular plate is shown in Fig.
 
 The analytical solution of this problem states:
 \begin{equation}\label{circle_exact}
-	w = \frac{\bar q(R^2-r^2)}{64\bar D} \left( \frac{5+\nu}{1+\nu} R^2 - r^2\right)
+	w = \frac{\bar q}{64\bar D} (R^2 - r^2)^2
 \end{equation}
 where $r = \sqrt{x^2+y^2}$ is the polar coordinate.
-It can be verified that Eq. \eqref{circle_exact} satisfies the plate equation $\bar D w_{,iijj} = \bar q$ in $\Omega$, together with the simply supported boundary condition \eqref{circle_outer_bc}.
-Moreover, the normal rotation $\theta_n(w)$ does not vanish on $\Gamma$, so Eq. \eqref{circle_exact} corresponds to the simply supported case rather than the clamped one.
+It can be verified that Eq. \eqref{circle_exact} satisfies the plate equation $\bar D w_{,iijj} = \bar q$ in $\Omega$, together with the clamped boundary condition \eqref{circle_outer_bc}.
+Moreover, the normal rotation $\theta_n(w)$ vanishes on $\Gamma$, while the normal bending moment $M_n(w)$ does not, which is consistent with the clamped condition.
