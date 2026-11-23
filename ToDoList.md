@@ -6,7 +6,7 @@
 
 
 ## Example
-- [ ] Square path test
-- [ ] Clamped plate under pressure
+- [x] Simply supported plate under pressure
+- [x] Simply supported circluar plate
 - [ ] Simply supported annular plate under a line load along the inner edge
-- [ ] Skew plate
+- [ ] Square plate with a central opening under a uniform transverse load
