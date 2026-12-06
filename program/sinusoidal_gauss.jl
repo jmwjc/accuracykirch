@@ -259,7 +259,7 @@ end
 # CSV output (no overwrite)
 # ---------------------------------------------------------------------------
 const SWEEP_PS    = (2, 3, 4)
-const SWEEP_NDIVS = (8, 16, 32, 64)
+const SWEEP_NDIVS = (8, 16, 32, 64, 128)
 
 function timestamp()
     return Dates.format(now(), "yyyymmdd_HHMMSS")
