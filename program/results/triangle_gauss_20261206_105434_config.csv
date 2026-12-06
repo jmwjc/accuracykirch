@@ -1,0 +1,15 @@
+item,value
+method,Gauss integration + Nitsche
+domain,"equilateral triangle, Γ₁: 3x+a=0, Γ₂: 3x-3√3y-2a=0, Γ₃: 3x+3√3y-2a=0"
+mesh,"regular (equilateral) triangular lattice, ndiv divisions per side, ndiv² cells of side h = 2a/(√3 ndiv)"
+boundary conditions,"simply supported: w = 0 enforced by Nitsche on Γ, Mₙ = 0 natural; θₙ free; c_P = empty"
+mesh spacing,"uniform, equilateral cells of side h"
+a,10.0
+inradius,3.3333333333333335
+D,1.0
+nu,0.3
+q0,1.0
+exact solution,w = q̄/(64aD̄)(x³-3xy²-a(x²+y²)+4a³/27)(4a²/9-x²-y²)
+integration,domain: Gmsh order = p (CLI override); boundary: order p; corner: Gauss-Lobatto 5
+error norm,H2 = He = relative energy norm of w - w^h
+support,p=2: 4.0 h; p=3: 5.5 h; p=4: 7.0 h; the ratios are enlarged because only 1/6 of the support disk lies inside a 60-degree corner

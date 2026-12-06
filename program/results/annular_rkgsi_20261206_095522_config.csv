@@ -1,0 +1,15 @@
+item,value
+method,"RKGSI (mixed HR), quarter model"
+domain,"quarter annulus, symmetry on x=0 and y=0"
+mesh,"graded structured triangles (2 per polar cell), nθ = (π/2)/ln g ≈ 2.27 nr, h = sqrt(2 area/cells)"
+boundary conditions,"Γᵒ: w=0 essential, M̄=Mₙ(w) natural; Γⁱ: V̄=V(w) and M̄=Mₙ(w) natural; Γˢˣ,Γˢʸ: θₙ=0 essential, V̄=V(w) natural; corner jump ΔMₙₛ=[Mₙₛ] on Γⁱ, Γˢˣ, Γˢʸ (ξ.Δ weighted)"
+mesh spacing,"isotropic, Δr(r) = r Δθ; radial progression g = (R_o/R_i)^(1/nr)"
+R_i,1.0
+R_o,2.0
+D,1.0
+nu,0.3
+V,1.0
+exact solution,w = Ccoef[(1-r²/Rₒ²)A + (r²/Rₒ²)ln(r/Rₒ) + B β ln(r/Rₒ)]
+q definition,q = p - 2 = piecewise moment degree; integration order = order(p)
+error norm,H2 = He = relative energy norm of w - w^h
+support,"p=2: 4.0 d(r); p=3: 5.0 d(r); p=4: 6.5 d(r); d(r) = r Δθ = local nodal spacing, node by node"

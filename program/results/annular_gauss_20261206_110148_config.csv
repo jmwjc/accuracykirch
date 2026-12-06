@@ -1,0 +1,16 @@
+item,value
+method,"Galerkin, Gauss integration + Nitsche (no moment field)"
+domain,"quarter annulus, symmetry on x=0 and y=0"
+mesh,"graded structured triangles, ntheta = 2 n_r, h = (R_o-R_i)/n_r"
+boundary conditions,"Γᵒ: w=w̄ Nitsche; Γˢ: θₙ=θ̄ Nitsche, V̄=V(w); Γⁱ: V̄=V(w) natural (the line load); corner force P̄=-[Mₙₛ] as a load (wΔMₙₛ) on Γˢˣ, Γˢʸ and Γⁱ; all data from the exact solution with the chord normal of the edge elements"
+integration,Gauss order = p
+R_i,1.0
+R_o,2.0
+D,1.0
+nu,0.3
+V,1.0
+exact solution,annular closed form of annular.tex
+q,"q̄ = 0 (no domain load), only the line load V̄ on Γⁱ"
+error norm,H2 = He = relative energy norm of w - w^h
+support,p=2: 4.0 d(r); p=3: 5.0 d(r); p=4: 6.5 d(r); d(r) = r Δθ
+Nitsche,"β1 = 1e3 D/h³, β2 = βc = 1e3 D/h²"
