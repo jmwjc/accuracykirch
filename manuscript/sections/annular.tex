@@ -1,1 +1,124 @@
 \subsection{Simply supported annular plate under a load along the inner edge}
+
+Consider a simply supported annular plate, as shown in Fig. , where the inner and outer radii are $R_i = 1$ and $R_o = 2$.
+A uniform line load $\bar V$ is subjected to the inner edge of the annular plate.
+The material parameters of this plate are that bending rigidity $\bar D$, Poisson ratio $\nu = 0.3$.
+The plate occupies the annular domain
+\begin{equation}\label{annular_domain}
+	\Omega = \left\{ \left(x,y\right) \mid R_i^2 \le x^2+y^2 \le R_o^2 \right\}
+\end{equation}
+whose boundary consists of the outer edge
+\begin{equation}\label{annular_outer_edge}
+	\Gamma_o = \left\{ \left(x,y\right) \mid x^2+y^2 = R_o^2 \right\}
+\end{equation}
+and the inner edge
+\begin{equation}\label{annular_inner_edge}
+	\Gamma_i = \left\{ \left(x,y\right) \mid x^2+y^2 = R_i^2 \right\}
+\end{equation}
+i.e. $\Gamma = \Gamma_i \cup \Gamma_o$.
+The plate is simply supported along the outer edge, while the inner edge is free of bending moment and carries the line load, i.e.
+\begin{equation}\label{annular_outer_bc}
+	w = 0, \quad M_n(w) = 0 \quad \textrm{on}\;\Gamma_o
+\end{equation}
+\begin{equation}\label{annular_inner_bc}
+	M_n(w) = 0, \quad V(w) = \bar V \quad \textrm{on}\;\Gamma_i
+\end{equation}
+The analytical solution of this problem states that:
+\begin{equation}\label{annular_exact}
+	w(r) = \bar V \frac{R_o^2 R_i}{4\bar D} \left(
+		\left(1-\dfrac{r^2}{R_o^2}\right)
+		\left(\dfrac{3+\nu}{2(1+\nu)} - \dfrac{R_i^2}{R_o^2-R_i^2} \ln \dfrac{R_i}{R_o} \right)
+		+ \dfrac{r^2}{R_o^2} \ln \dfrac{r}{R_o} + \frac{2R_i^2}{R_o^2 - R_i^2} \dfrac{1+\nu}{1-\nu} \ln \dfrac{R_i}{R_o} \ln \dfrac{r}{R_o}
+	\right)
+\end{equation}
+where $r = \sqrt{x^2+y^2}$ is the polar coordinate.
+
+The terms in the parenthesis of Eq. \eqref{annular_exact} are composed of $r^2$, $\ln r$ and $r^2\ln r$, which are all biharmonic, so that
+\begin{equation}\label{annular_governing}
+	\bar D w_{,iijj} = 0 \quad \textrm{in}\;\Omega
+\end{equation}
+holds, as the load is applied only along the inner edge.
+Substituting Eq. \eqref{annular_exact} into the definitions in Eq. \eqref{strong} gives the normal bending moment
+\begin{equation}\label{annular_moment}
+	M_n(w) = -\frac{(1+\nu)\bar V R_i}{2} \left(
+		\ln \frac{r}{R_o} + \frac{R_i^2}{R_o^2-R_i^2} \ln \frac{R_i}{R_o} \left(1-\frac{R_o^2}{r^2}\right)
+	\right), \quad R_i \le r \le R_o
+\end{equation}
+and the third derivative of the Laplacian
+\begin{equation}\label{annular_laplacian}
+	\bar D \left( w_{,rr} + \frac{1}{r} w_{,r} \right)_{,r} = \bar V \frac{R_i}{r}, \quad R_i \le r \le R_o
+\end{equation}
+It follows from Eq. \eqref{annular_moment} that $M_n(w) = 0$ at both $r = R_i$ and $r = R_o$, so that the simply supported condition \eqref{annular_outer_bc} and the moment-free condition in Eq. \eqref{annular_inner_bc} are both satisfied.
+The deflection vanishes at the outer edge, i.e. $w(R_o) = 0$, while $w(R_i) \ne 0$ because the inner edge is free in the transverse direction.
+For $\nu = 0.3$, $R_i = 1$ and $R_o = 2$, the inner edge deflects by $w(R_i) = 1.5468\, \bar V R_o^2 R_i/(4\bar D)$.
+In the equivalent shear force of Eq. \eqref{strong}, the twisting term vanishes on both $\Gamma_i$ and $\Gamma_o$, since $w_{,n}$ is constant along the circular edges.
+Noting that the outward normal on $\Gamma_i$ is $\boldsymbol n = -\boldsymbol e_r$ and that on $\Gamma_o$ is $\boldsymbol n = \boldsymbol e_r$, Eq. \eqref{annular_laplacian} yields the equivalent shear force
+\begin{equation}\label{annular_shear}
+	V(w) = \bar V \frac{R_i}{r} \quad \textrm{on}\;\Gamma_i, \qquad V(w) = -\bar V \frac{R_i}{r} \quad \textrm{on}\;\Gamma_o
+\end{equation}
+The first relation takes the value $V(w) = \bar V$ at $r = R_i$ and reproduces the line load along the inner edge.
+The second one is not imposed but is the reaction of the simple support, which decreases as $1/r$, and the total reaction $2\pi R_o \left| V(w) \right| = 2\pi R_i \bar V$ balances the total applied load.
+As a result, Eq. \eqref{annular_exact} is the exact solution of the boundary value problem defined by Eqs. \eqref{annular_governing}, \eqref{annular_outer_bc} and \eqref{annular_inner_bc}.
+
+Since Eq. \eqref{annular_exact} depends only on $r$, it is even with respect to both $x$ and $y$.
+Taking advantage of this symmetry, only a quarter of the annular domain is discretized, i.e.
+\begin{equation}\label{annular_quarter_domain}
+	\Omega_q = \left\{ \left(x,y\right) \mid R_i^2 \le x^2+y^2 \le R_o^2, \; x \ge 0, \; y \ge 0 \right\}
+\end{equation}
+whose boundary consists of the quarter of the outer edge $\Gamma_o^{q}$, the quarter of the inner edge $\Gamma_i^{q}$ and the two symmetry edges
+\begin{equation}\label{annular_symmetry_edge_x}
+	\Gamma_s^{x} = \left\{ \left(x,y\right) \mid x = 0, \; R_i \le y \le R_o \right\}
+\end{equation}
+\begin{equation}\label{annular_symmetry_edge_y}
+	\Gamma_s^{y} = \left\{ \left(x,y\right) \mid y = 0, \; R_i \le x \le R_o \right\}
+\end{equation}
+The boundary conditions of the quarter model are:
+\begin{equation}\label{annular_quarter_bc}
+	\begin{cases}
+		w = 0, \quad M_n(w) = 0 & \textrm{on}\;\Gamma_o^{q}\\
+		M_n(w) = 0, \quad V(w) = \bar V & \textrm{on}\;\Gamma_i^{q}\\
+		\theta_n(w) = 0, \quad V(w) = 0 & \textrm{on}\;\Gamma_s^{x} \cup \Gamma_s^{y}\\
+		w = 0 & \textrm{at}\;c_w\\
+		P(w) = 0 & \textrm{at}\;c_P
+	\end{cases}
+\end{equation}
+where $\theta_n(w) = w_{,x}$ on $\Gamma_s^{x}$ and $\theta_n(w) = w_{,y}$ on $\Gamma_s^{y}$, and
+\begin{equation}\label{annular_corner}
+	c_w = \left\{ \left(0,R_o\right), \left(R_o,0\right) \right\}, \qquad
+	c_P = \left\{ \left(0,R_i\right), \left(R_i,0\right) \right\}
+\end{equation}
+collect respectively the two corners of $\Omega_q$ lying on $\Gamma_w$, i.e. the endpoints of $\Gamma_o^{q}$, and the two corners lying on $\Gamma_V \cap \Gamma_M$, i.e. the endpoints of $\Gamma_i^{q}$, with $c_w \cup c_P = c$.
+
+On the straight symmetry edges, the equivalent shear force in Eq. \eqref{strong} reduces to
+\begin{equation}\label{annular_symmetry_shear_x}
+	V(w) = \bar D\left( w_{,xxx} + (2-\nu) w_{,xyy} \right) \quad \textrm{on}\;\Gamma_s^{x}
+\end{equation}
+\begin{equation}\label{annular_symmetry_shear_y}
+	V(w) = \bar D\left( w_{,yyy} + (2-\nu) w_{,yxx} \right) \quad \textrm{on}\;\Gamma_s^{y}
+\end{equation}
+Because $w$ is even in $x$, the slope $w_{,x}$ and the third derivatives $w_{,xxx}$, $w_{,xyy}$ vanish on $\Gamma_s^{x}$, and in the same manner $w_{,y}$, $w_{,yyy}$, $w_{,yxx}$ vanish on $\Gamma_s^{y}$.
+Therefore the symmetry conditions in Eq. \eqref{annular_quarter_bc} are satisfied exactly by the restriction of Eq. \eqref{annular_exact} to $\Omega_q$.
+The twisting moment entering the corner force is $M_{ns}(w) = M_{ij}(w) n_i s_j$, with the tangent components $s_1 = -n_2$ and $s_2 = n_1$, so that its expression in terms of the two components of the boundary normal reads
+\begin{equation}\label{annular_twisting}
+	\begin{aligned}
+		M_{ns}(w) &= M_{11} n_1 s_1 + M_{22} n_2 s_2 + M_{12}\left( n_1 s_2 + n_2 s_1 \right) \\
+		&= \left( M_{22} - M_{11} \right) n_1 n_2 + M_{12}\left( n_1^2 - n_2^2 \right)
+	\end{aligned}
+\end{equation}
+where $M_{ij} = -\bar D\left( \left(1-\nu\right) w_{,ij} + \nu \delta_{ij} w_{,kk} \right)$.
+Since $n_i s_i = 0$, the volumetric part drops out and Eq. \eqref{annular_twisting} becomes, in terms of the deflection,
+\begin{equation}\label{annular_twisting_w}
+	M_{ns}(w) = -\bar D(1-\nu)\left( \left( w_{,22} - w_{,11} \right) n_1 n_2 + w_{,12}\left( n_1^2 - n_2^2 \right) \right)
+\end{equation}
+and the corner force of Eq. \eqref{strong} is $P(w) = \bar D(1-\nu)\left[ w_{,ns} \right] = -\left[ M_{ns}(w) \right]$.
+Since $w = w(r)$ for the exact solution \eqref{annular_exact}, the mixed derivative factorizes as $w_{,ns} = n_r s_r\left( w'' - w'/r \right)$ with $n_r = n_i (e_r)_i$ and $s_r = s_i (e_r)_i$, so that Eqs. \eqref{annular_twisting} and \eqref{annular_exact} give
+\begin{equation}\label{annular_twisting_r}
+	M_{ns}(w) = -(1-\nu)\frac{\bar V R_i}{2}\left(
+		1 - \frac{2R_i^2}{R_o^2-R_i^2}\frac{1+\nu}{1-\nu}\ln\frac{R_i}{R_o}\frac{R_o^2}{r^2}
+	\right) n_r s_r, \quad R_i \le r \le R_o
+\end{equation}
+Equation \eqref{annular_twisting_r} vanishes on the circular edges with the radial normal, where $s_r = 0$, and on the symmetry edges, where $n_r = 0$.
+Since $w$ depends only on $r$, the mixed derivative $w_{,ns} = \pm w_{,xy}$ vanishes on both symmetry edges, while $w_{,ns} = 0$ on the circular edges on which $w_{,n}$ is constant.
+Hence the jump $\left[ w_{,ns} \right]$ in $P(w) = \bar D(1-\nu)\left[ w_{,ns} \right]$ vanishes at all four corners of $\Omega_q$, as does $\left[ M_{ns}(w) \right]$ in Eq. \eqref{annular_twisting_w}, so that $P(w) = 0$ holds at $c_P$ and no concentrated corner force acts on the plate there, while the condition at $c_w$ is already the prescribed deflection $w = 0$ of $\Gamma_o^{q}$.
+It is noted that $M_n(w)$ does not vanish on the symmetry edges, where it equals the bending moment transmitted from the mirrored quarter, so that the condition $M_n(w) = 0$ must not be imposed there.
+In terms of the boundary partition given by Eq. \eqref{boundary_relations}, the quarter model possesses $\Gamma_w = \Gamma_o^{q}$, $\Gamma_\theta = \Gamma_s^{x} \cup \Gamma_s^{y}$, $\Gamma_V = \Gamma_s^{x} \cup \Gamma_s^{y} \cup \Gamma_i^{q}$ and $\Gamma_M = \Gamma_i^{q} \cup \Gamma_o^{q}$, with $\bar w = 0$, $\bar \theta = 0$, $\bar M = 0$ and $\bar V = 0$ on the symmetry edges, and $\bar w = 0$ at $c_w$ and $\bar P = 0$ at $c_P$.

@@ -1,0 +1,160 @@
+\subsection{Simply supported equilateral triangular plate with a uniform transverse load}
+
+Consider a simply supported equilateral plate, as shown in Fig, where a uniform transverse load $\bar q = 1$ is subjected in the entire domain of this plate.
+The geometrical and material parameters are $a = 10$, flexural rigidity $\bar D = 1$ and Poisson rate $\nu = 0.3$.
+The three straight edges of the plate are
+\begin{equation}\label{triangle_edges}
+	\begin{aligned}
+		\Gamma_1 &= \left\{ \left(x,y\right) \mid 3x + a = 0 \right\}\\
+		\Gamma_2 &= \left\{ \left(x,y\right) \mid 3x - 3\sqrt{3} y - 2a = 0 \right\}\\
+		\Gamma_3 &= \left\{ \left(x,y\right) \mid 3x + 3\sqrt{3} y - 2a = 0 \right\}
+	\end{aligned}
+\end{equation}
+and the plate occupies the equilateral triangular domain
+\begin{equation}\label{triangle_domain}
+	\Omega = \left\{ \left(x,y\right) \mid 3x + a > 0,\ 3x - 3\sqrt{3} y - 2a < 0,\ 3x + 3\sqrt{3} y - 2a < 0 \right\}
+\end{equation}
+whose boundary is $\Gamma = \Gamma_1 \cup \Gamma_2 \cup \Gamma_3$, with the inradius $a/3$, the circumradius $2a/3$ and the area $a^2/\sqrt{3}$.
+The corners of boundary curve $\Gamma^{c}$ are located at
+\begin{equation}\label{triangle_corners}
+	c = \left\{ \left(\frac{2a}{3}, 0\right),\ \left(-\frac{a}{3}, \frac{a}{\sqrt{3}}\right),\ \left(-\frac{a}{3}, -\frac{a}{\sqrt{3}}\right) \right\}
+\end{equation}
+The plate is simply supported along the whole boundary, so that both the deflection and the normal bending moment vanish on each edge.
+Since every edge is straight, $w = 0$ along an edge implies that the tangential curvature $w_{,ss}$ vanishes there, and the boundary conditions in Eq. \eqref{strong} reduce to
+\begin{equation}\label{triangle_bc}
+	w = 0, \quad M_n(w) = -\bar D\left( w_{,xx} + w_{,yy} \right) = 0 \quad \textrm{along}\;\Gamma_1,\ \Gamma_2\ \textrm{and}\ \Gamma_3
+\end{equation}
+In terms of the boundary partition given by Eq. \eqref{boundary_relations}, the plate possesses $\Gamma_{w} = \Gamma_{M} = \Gamma$, while $\Gamma_{\theta}$ and $\Gamma_{V}$ are empty.
+Since $w = \bar w = 0$ is prescribed on the whole boundary, the three corners of boundary curve $\Gamma^{c}$ in Eq. \eqref{triangle_corners} belong to $c_w$, i.e. $c_w = c$ and $c_P$ is empty, so that no concentrated corner force is prescribed.
+The outward normals of the three edges are constant in the $xy$-plane, i.e.
+\begin{equation}\label{triangle_normal}
+	\boldsymbol n = \left(-1,\ 0\right)\ \textrm{on}\;\Gamma_1, \quad \boldsymbol n = \left(\frac{1}{2},\ -\frac{\sqrt{3}}{2}\right)\ \textrm{on}\;\Gamma_2, \quad \boldsymbol n = \left(\frac{1}{2},\ \frac{\sqrt{3}}{2}\right)\ \textrm{on}\;\Gamma_3
+\end{equation}
+and hence the normal rotation $\theta_n(w) = w_{,x} n_x + w_{,y} n_y$ is expressed by
+\begin{equation}\label{triangle_rotation}
+	\theta_n(w) = \begin{cases}
+		-w_{,x} & \textrm{on}\;\Gamma_1\\
+		\frac{1}{2}\left(w_{,x} - \sqrt{3} w_{,y}\right) & \textrm{on}\;\Gamma_2\\
+		\frac{1}{2}\left(w_{,x} + \sqrt{3} w_{,y}\right) & \textrm{on}\;\Gamma_3
+	\end{cases}
+\end{equation}
+Meanwhile, the normal bending moment, the twisting moment and the equivalent shear force of Eq. \eqref{strong} are written in terms of the Cartesian partial derivatives of $w$ and the boundary normal as:
+\begin{equation}\label{triangle_curvature_components}
+	w_{,nn} = w_{,xx} n_1^2 + 2 w_{,xy} n_1 n_2 + w_{,yy} n_2^2, \quad w_{,ss} = w_{,xx} n_2^2 - 2 w_{,xy} n_1 n_2 + w_{,yy} n_1^2
+\end{equation}
+\begin{equation}\label{triangle_mixed_derivative}
+	w_{,ns} = \left( w_{,yy} - w_{,xx} \right) n_1 n_2 + w_{,xy}\left( n_1^2 - n_2^2 \right)
+\end{equation}
+where $s_1 = -n_2$ and $s_2 = n_1$ denote the components of the boundary tangent.
+Substituting Eqs. \eqref{triangle_curvature_components} and \eqref{triangle_mixed_derivative} into Eq. \eqref{strong} gives
+\begin{equation}\label{triangle_moment}
+	M_n(w) = -\bar D\left( \left(n_1^2 + \nu n_2^2\right) w_{,xx} + \left(n_2^2 + \nu n_1^2\right) w_{,yy} + 2\left(1-\nu\right) n_1 n_2 w_{,xy} \right)
+\end{equation}
+\begin{equation}\label{triangle_twisting}
+	M_{ns}(w) = -\bar D\left(1-\nu\right)\left( \left( w_{,yy} - w_{,xx} \right) n_1 n_2 + w_{,xy}\left( n_1^2 - n_2^2 \right) \right)
+\end{equation}
+\begin{equation}\label{triangle_shear}
+	V(w) = -\bar D\left( \left( w_{,xxx} + w_{,xyy} \right) n_1 + \left( w_{,xxy} + w_{,yyy} \right) n_2 + \left(1-\nu\right) w_{,ijk} n_i s_j s_k \right)
+\end{equation}
+where the last term of Eq. \eqref{triangle_shear} is the derivative of the twisting curvature along the edge, and it can be expressed by the third derivatives of $w$ as:
+\begin{equation}\label{triangle_shear_mixed}
+	w_{,ijk} n_i s_j s_k = n_1 n_2^2 w_{,xxx} + \left( n_2^3 - 2 n_1^2 n_2 \right) w_{,xxy} + \left( n_1^3 - 2 n_1 n_2^2 \right) w_{,xyy} + n_1^2 n_2 w_{,yyy}
+\end{equation}
+The analytical solution of this problem is presented as follows:
+\begin{equation}\label{triangle_exact}
+	w = \frac{\bar q}{64a \bar D} \left(
+	x^3 - 3 y^2 x - a(x^2+y^2) + \frac{4}{27} a^3
+	\right)\left(
+	\frac{4}{9} a^2 - x^2 - y^2
+	\right)
+\end{equation}
+For brevity, the two polynomial factors in Eq. \eqref{triangle_exact} are denoted by
+\begin{equation}\label{triangle_factors}
+	w_1 = x^3 - 3 y^2 x - a\left(x^2+y^2\right) + \frac{4}{27} a^3, \quad w_2 = \frac{4}{9} a^2 - x^2 - y^2
+\end{equation}
+such that $w = \bar q w_1 w_2 / \left(64 a \bar D\right)$.
+It is noted that $w_1$ is the product of the three edge functions in Eq. \eqref{triangle_edges}, i.e.
+\begin{equation}\label{triangle_factorization}
+	27 w_1 = \left(3x + a\right)\left(3x - 2a - 3\sqrt{3} y\right)\left(3x - 2a + 3\sqrt{3} y\right)
+\end{equation}
+As a result, $w_1 = 0$ identically on each of the three edges, and therefore $w = 0$ along $\Gamma$, which verifies the essential boundary condition in Eq. \eqref{triangle_bc}.
+The second boundary condition in Eq. \eqref{triangle_bc} is verified by differentiating Eq. \eqref{triangle_exact}.
+With $w_{1,ii} = -4a$ and $w_{2,ii} = -4$, the Laplacian of $w$ reads
+\begin{equation}\label{triangle_laplacian}
+	w_{,ii} = \frac{\bar q}{64 a \bar D} \left( -4 w_1 - 4 a w_2 + 2 \left(w_{1,x} w_{2,x} + w_{1,y} w_{2,y}\right) \right)
+\end{equation}
+Along $\Gamma_1$, where $3x + a = 0$, the partial derivatives of $w_1$ and the value of $w_2$ are
+\begin{equation}\label{triangle_gamma1_derivatives}
+	w_{1,x} = a^2 - 3y^2, \quad w_{1,y} = 0, \quad w_2 = \frac{1}{3}\left(a^2 - 3y^2\right)
+\end{equation}
+so that
+\begin{equation}\label{triangle_gamma1_identity}
+	w_{1,x} w_{2,x} + w_{1,y} w_{2,y} = \frac{2a}{3}\left(a^2 - 3y^2\right) = 2a w_2 \quad \textrm{along}\;\Gamma_1
+\end{equation}
+Substituting Eqs. \eqref{triangle_gamma1_derivatives} and \eqref{triangle_gamma1_identity} into Eq. \eqref{triangle_laplacian} yields $w_{,ii} = 0$ along $\Gamma_1$.
+Since both the domain and the solution are invariant with respect to the rotation by $2\pi/3$ about the origin, the same conclusion holds along $\Gamma_2$ and $\Gamma_3$.
+As a result, $M_n(w) = -\bar D w_{,ii} = 0$ on the whole boundary $\Gamma$, and the natural boundary condition in Eq. \eqref{triangle_bc} is verified.
+Substituting the normals in Eq. \eqref{triangle_normal} and the solution \eqref{triangle_exact} into Eqs. \eqref{triangle_moment} to \eqref{triangle_shear_mixed} gives, along $\Gamma_1$,
+\begin{equation}\label{triangle_edge1}
+	\begin{aligned}
+		M_n(w) &= 0\\
+		M_{ns}(w) &= \frac{\bar q\left(1-\nu\right)}{16a} y\left(a^2 - 3y^2\right)\\
+		V(w) &= -\frac{\bar q}{16a}\left( \left(5-\nu\right) a^2 - 3\left(7-3\nu\right) y^2 \right)
+	\end{aligned}
+\end{equation}
+along $\Gamma_2$
+\begin{equation}\label{triangle_edge2}
+	\begin{aligned}
+		M_n(w) &= 0\\
+		M_{ns}(w) &= \frac{\bar q\left(1-\nu\right)}{4a} y\left(a^2 + 3\sqrt{3} a y + 6 y^2\right)\\
+		V(w) &= \frac{\bar q}{8a}\left( \left(1-\nu\right) a^2 + 2\sqrt{3} a\left(7-3\nu\right) y + 6\left(7-3\nu\right) y^2 \right)
+	\end{aligned}
+\end{equation}
+and along $\Gamma_3$
+\begin{equation}\label{triangle_edge3}
+	\begin{aligned}
+		M_n(w) &= 0\\
+		M_{ns}(w) &= \frac{\bar q\left(1-\nu\right)}{4a} y\left(a^2 - 3\sqrt{3} a y + 6 y^2\right)\\
+		V(w) &= \frac{\bar q}{8a}\left( \left(1-\nu\right) a^2 - 2\sqrt{3} a\left(7-3\nu\right) y + 6\left(7-3\nu\right) y^2 \right)
+	\end{aligned}
+\end{equation}
+where $y$ denotes the ordinate of the point on the corresponding edge, i.e. $\left|y\right| \le a/\sqrt{3}$ on $\Gamma_1$, $-a/\sqrt{3} \le y \le 0$ on $\Gamma_2$ and $0 \le y \le a/\sqrt{3}$ on $\Gamma_3$.
+It follows from Eqs. \eqref{triangle_edge1} to \eqref{triangle_edge3} that $M_{ns}(w)$ vanishes at both endpoints of each edge, i.e. at the three corners of boundary curve $\Gamma^{c}$, while it does not vanish inside the edges.
+Hence the jump $\left[ w_{,ns} \right]$ in the corner force $P(w) = \bar D\left(1-\nu\right)\left[ w_{,ns} \right] = -\left[ M_{ns}(w) \right]$ vanishes at all three corners, so that $P(w) = 0$ holds at $c_P$ and no concentrated corner force acts on the plate, which is consistent with the corners $c_w$ carrying only the prescribed deflection $w = 0$.
+The equivalent shear force in Eqs. \eqref{triangle_edge1} to \eqref{triangle_edge3} takes the same value
+\begin{equation}\label{triangle_shear_corner}
+	V(w) = \frac{\bar q a\left(1-\nu\right)}{8} \quad \textrm{at}\;c
+\end{equation}
+at the three corners, i.e. it is continuous along the whole boundary.
+Moreover, the normal rotation in Eq. \eqref{triangle_rotation} does not vanish inside the edges, e.g.
+\begin{equation}\label{triangle_rotation_gamma1}
+	\theta_n(w) = -\frac{\bar q}{192 a \bar D}\left(a^2 - 3y^2\right)^2 \quad \textrm{along}\;\Gamma_1
+\end{equation}
+which is consistent with the simply supported condition, in contrast to the clamped condition where $\theta_n(w) = 0$ is required.
+Finally, the load term implied by Eq. \eqref{triangle_exact} is examined.
+Applying the Laplacian to Eq. \eqref{triangle_laplacian} gives
+\begin{equation}\label{triangle_biharmonic}
+	w_{,iijj} = \frac{\bar q}{64 a \bar D} \left( -4 w_{1,ii} - 4 a w_{2,ii} + 2 \left(w_{1,x} w_{2,x} + w_{1,y} w_{2,y}\right)_{,ii} \right)
+\end{equation}
+where the quantities in the brackets follow from Eq. \eqref{triangle_factors} as:
+\begin{equation}\label{triangle_biharmonic_terms}
+	w_{1,ii} = -4a, \quad w_{2,ii} = -4
+\end{equation}
+\begin{equation}\label{triangle_cross}
+	w_{1,x} w_{2,x} + w_{1,y} w_{2,y} = -6\left(x^3 - 3 y^2 x\right) + 4a\left(x^2+y^2\right)
+\end{equation}
+\begin{equation}\label{triangle_cross_ii}
+	\left(w_{1,x} w_{2,x} + w_{1,y} w_{2,y}\right)_{,ii} = 16a
+\end{equation}
+Substituting Eqs. \eqref{triangle_biharmonic_terms} to \eqref{triangle_cross_ii} into Eq. \eqref{triangle_biharmonic} results in
+\begin{equation}\label{triangle_load}
+	w_{,iijj} = \frac{\bar q}{64 a \bar D} \left(16a + 16a + 32a\right) = \frac{\bar q}{\bar D}
+\end{equation}
+It is thus verified that the transverse load term is exactly the uniform load $\bar q$, i.e. Eq. \eqref{triangle_exact} satisfies the plate equation $\bar D w_{,iijj} = \bar q$ identically in $\Omega$ together with the simply supported boundary condition \eqref{triangle_bc}.
+Since $\Gamma_V$ is empty, $V(w)$ in Eqs. \eqref{triangle_edge1} to \eqref{triangle_edge3} is not a prescribed quantity but the reaction of the simple support.
+Integrating Eq. \eqref{triangle_shear} over $\Gamma$ and using the vanishing corner force together with Eq. \eqref{triangle_load} gives the resultant reaction
+\begin{equation}\label{triangle_reaction}
+	\int_{\Gamma} V(w) d\Gamma = -\bar D\int_{\Gamma} w_{,iij} n_j d\Gamma = -\int_{\Omega} \bar D w_{,iijj} d\Omega = -\frac{\bar q a^2}{\sqrt{3}}
+\end{equation}
+where $a^2/\sqrt{3}$ is the area of the triangular plate, so that the resultant reaction balances the total transverse load applied on the plate.
+It is noted that the factor $a$ in the denominator together with the constant $4a^3/27$ in $w_1$ is precisely the combination that makes the biharmonic operator of $w$ a constant, so that a uniform transverse load can be reproduced by the fifth order polynomial in Eq. \eqref{triangle_exact}.
