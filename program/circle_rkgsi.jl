@@ -30,7 +30,7 @@ import ApproxOperator.GmshImport:
     getPiecewiseElements, getPiecewiseBoundaryElements
 import ApproxOperator.KirchhoffPlate:
     ∫MC⁻¹MdΩ, ∫∇²MwdΩ,
-    ∫VwdΓ, ∫MθdΓ, wP,
+    ∫VwdΓ, ∫VgdΓ,∫MθdΓ, wP,
     ∫wqdΩ, L₂, H₁, Hₑ
 import ApproxOperator.MindlinPlate: ∫αwwdΓ
 import BenchmarkExample
@@ -98,7 +98,7 @@ M(x, y, z, n₁, n₂) = M₁₁(x, y)*n₁^2 + M₂₂(x, y)*n₂^2 +
                      2.0*M₁₂(x, y)*n₁*n₂
 
 q̄(x, y) = q̄₀
-θ(x, y, n₁, n₂) = w₁(x, y)*n₁ + w₂(x, y)*n₂
+θ(x, y, z, n₁, n₂) = w₁(x, y)*n₁ + w₂(x, y)*n₂
 
 # 5-point Gauss-Lobatto, including endpoints for corner terms.
 const wq = [1.0/10.0, 49.0/90.0, 32.0/45.0, 49.0/90.0, 1.0/10.0]
@@ -287,8 +287,14 @@ function run_case(p::Int, q::Int, ndiv::Int)
     kʷʷ = COO(nʷ, nʷ)
     if q == 0
         for Γw in Γ_w_elems
-            (∫αwwdΓ => Γw)(kʷʷ, fʷ; α = αw)
+            set∇̂³𝝭!(Γw)
+            # (∫αwwdΓ => Γw)(kʷʷ, fʷ; α = αw)
+            (∫VgdΓ => Γw)(kʷʷ, fʷ; ν = ν, D = D, α = αw)
         end
+    # else
+    #     for Γw in Γ_w_elems
+    #         (∫αwwdΓ => Γw)(kʷʷ, fʷ; α = αw)
+    #     end
     end
 
     kmm = to_sparse(kᵐᵐ)
