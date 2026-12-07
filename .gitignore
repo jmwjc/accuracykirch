@@ -49,6 +49,10 @@ Thumbs.db
 # Generated PDF files
 # *.pdf
 
+# Python cache
+__pycache__/
+*.pyc
+
 # Other intermediate files
 *.ps
 *.eps
