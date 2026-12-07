@@ -1,0 +1,11 @@
+item,value
+method,"Galerkin, Gauss integration + Nitsche (no moment field)"
+BC,"Γ (along the chords): w=0 Nitsche, θₙ=0 Nitsche (clamped), corner force P̄=-[Mₙₛ] at every boundary node (ΔMₙₛg)"
+R,5.0
+D,20000.0
+nu,0.3
+q0,1.28e6
+integration,Gauss order = p
+error norm,H2 = He = relative energy norm of w - w^h
+support,p=2: 2.5h; p=3: 3.5h; p=4: 4.5h (same as circle_rkgsi.jl)
+Nitsche,"β1 = 1e3 D/h³, β2 = 1e3 D/h, βc = 1e3 D/h²"
