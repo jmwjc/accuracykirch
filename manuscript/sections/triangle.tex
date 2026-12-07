@@ -1,6 +1,6 @@
 \subsection{Simply supported equilateral triangular plate with a uniform transverse load}
 
-Consider a simply supported equilateral plate, as shown in Fig, where a uniform transverse load $\bar q = 1$ is subjected in the entire domain of this plate.
+Consider a simply supported equilateral plate, as shown in Fig. \ref{fig:triangle_plate}, where a uniform transverse load $\bar q = 1$ is subjected in the entire domain of this plate.
 The geometrical and material parameters are $a = 10$, flexural rigidity $\bar D = 1$ and Poisson rate $\nu = 0.3$.
 The three straight edges of the plate are
 \begin{equation}\label{triangle_edges}
@@ -19,6 +19,12 @@ The corners of boundary curve $\Gamma^{c}$ are located at
 \begin{equation}\label{triangle_corners}
 	c = \left\{ \left(\frac{2a}{3}, 0\right),\ \left(-\frac{a}{3}, \frac{a}{\sqrt{3}}\right),\ \left(-\frac{a}{3}, -\frac{a}{\sqrt{3}}\right) \right\}
 \end{equation}
+
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=\textwidth]{figs/triangle_plate.pdf}
+\caption{Simply supported equilateral triangular plate under the uniform transverse load $\bar q$: the simple support of the three edges is marked by the dashed triangle inside the mid-surface, the arrows of equal length carry the load $\bar q$, the side $2a/\sqrt{3}$ of $\Gamma_1$ and the distance $2a/3$ from the origin $O$ to the far corner are dimensioned, and $x$ and $y$ are the coordinates of the mesh and of the exact solution.}\label{fig:triangle_plate}
+\end{figure}
 The plate is simply supported along the whole boundary, so that both the deflection and the normal bending moment vanish on each edge.
 Since every edge is straight, $w = 0$ along an edge implies that the tangential curvature $w_{,ss}$ vanishes there, and the boundary conditions in Eq. \eqref{strong} reduce to
 \begin{equation}\label{triangle_bc}

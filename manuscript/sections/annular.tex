@@ -1,6 +1,6 @@
 \subsection{Simply supported annular plate under a load along the inner edge}
 
-Consider a simply supported annular plate, as shown in Fig. , where the inner and outer radii are $R_i = 1$ and $R_o = 2$.
+Consider a simply supported annular plate, as shown in Fig. \ref{fig:annular_plate}, where the inner and outer radii are $R_i = 1$ and $R_o = 2$.
 A uniform line load $\bar V$ is subjected to the inner edge of the annular plate.
 The material parameters of this plate are that bending rigidity $\bar D$, Poisson ratio $\nu = 0.3$.
 The plate occupies the annular domain
@@ -16,6 +16,13 @@ and the inner edge
 	\Gamma_i = \left\{ \left(x,y\right) \mid x^2+y^2 = R_i^2 \right\}
 \end{equation}
 i.e. $\Gamma = \Gamma_i \cup \Gamma_o$.
+
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=\textwidth]{figs/annular_plate.pdf}
+\caption{Simply supported annular plate with the inner radius $R_i$ and the outer radius $R_o$: the uniform line load $\bar V$ is applied along the moment-free inner edge $\Gamma_i$, the simple support along $\Gamma_o$ is marked by the heavy blue circle, $r$ is the polar radius, and the quarter $\Omega_q$ that is discretized is the orange part of the mid-surface.}\label{fig:annular_plate}
+\end{figure}
+
 The plate is simply supported along the outer edge, while the inner edge is free of bending moment and carries the line load, i.e.
 \begin{equation}\label{annular_outer_bc}
 	w = 0, \quad M_n(w) = 0 \quad \textrm{on}\;\Gamma_o
