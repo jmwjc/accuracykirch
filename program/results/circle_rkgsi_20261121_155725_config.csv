@@ -1,0 +1,10 @@
+item,value
+method,RKGSI (mixed HR)
+BC,"Γᵒ: w=0, Mₙ=M̄ (simply supported)"
+R,5.0
+D,20000.0
+nu,0.3
+q0,1.28e6
+q definition,q = piecewise moment degree; integration order = q + 2
+error norm,H2 = He = relative energy norm of w - w^h
+support,p=2: 2.5h; p=3: 3.5h; p=4: 4.5h
