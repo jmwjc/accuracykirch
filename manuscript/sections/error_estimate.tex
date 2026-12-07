@@ -47,35 +47,36 @@ Eq. \eqref{h2_estimate_pq} comprises two parts, of which the first stems from th
 
 The $H_2$ estimate \eqref{h2_estimate_pq} is optimal for the energy norm.
 In order to obtain the estimates in the weaker $L_2$ and $H_1$ norms, the classic Aubin--Nitsche trick \cite{} is employed, in which the error is represented through a dual problem and the approximation property of the dual solution is exploited.
-For the $L_2$ error, the dual problem of the Kirchhoff plate is introduced as
+For the $L_2$ error, the dual problem of the Kirchhoff plate is introduced as:
 \begin{equation}\label{dual}
 	\textrm{Find}\; u\in H_2:\quad \bar a(v,u)=(v,e),\quad \forall v\in H_2
 \end{equation}
 It is noted that the dual problem \eqref{dual} is posed in the whole space $H_2$, where the homogeneous essential boundary conditions are embedded.
 This problem is equivalent to the strong form $\bar D u_{,iijj}=e$ in $\Omega$ together with the homogeneous boundary conditions.
-Provided that the domain $\Omega$ is convex, the elliptic regularity \cite{} of Eq. \eqref{dual} yields
+Provided that the domain $\Omega$ is convex, the elliptic regularity \cite{} of Eq. \eqref{dual} yields:
 \begin{equation}\label{regularity}
 	\vert u \vert_{H^{k}}\le C\Vert e \Vert_{L_2},\quad k\le 4
 \end{equation}
-Taking $v=e$ in Eq. \eqref{dual} and introducing the $p$-th order Lagrange interpolant $\mathcal T^{p}u$ of $u$, the $L_2$ norm of the error reads
+Taking $v=e$ in Eq. \eqref{dual} and introducing the $l$-th order polynomial interpolant $\mathcal T^{l}u$ of $u$, where, $l\ge 2$ should be required such that the $H_2$ interpolation error is existed.
+In this context, the $L_2$ norm of the error reads:
 \begin{equation}\label{l2_start}
-	\Vert e \Vert_{L_2}^2=(e,e)_{L_2}=\bar a(e,u)=\bar a(e,u-\mathcal T^{p}u)+\bar a(e,\mathcal T^{p}u)
+	\Vert e \Vert_{L_2}^2=(e,e)_{L_2}=\bar a(e,u)=\bar a(e,u-\mathcal T^{l}u)+\bar a(e,\mathcal T^{l}u)
 \end{equation}
-The second term of Eq. \eqref{l2_start} vanishes, owing to the following two facts.
-On one hand, since the RK approximation reproduces all the polynomials of degree up to $p$, the interpolant $\mathcal T^{p}u\in P^p$ belongs to the approximation space $W^h$ and is therefore admissible as a test function of the discrete formulation.
-On the other hand, because $\mathcal T^{p}u$ is a polynomial, the variational consistency \eqref{nitsche_consistency} of order $p$ holds exactly for this test function, so that the Galerkin orthogonality is recovered, i.e.
+The second term of Eq. \eqref{l2_start} vanishes while $l\le \min\{p,q\}$, owing to the following two facts.
+On one hand, since the RK approximation reproduces all the polynomials of degree up to $p\ge l$, the interpolant $\mathcal T^{l}u\in P^p$ belongs to the approximation space $W^h$ and is therefore admissible as a test function of the discrete formulation.
+On the other hand, because $\mathcal T^{l}u$ is a polynomial, the variational consistency \eqref{nitsche_consistency} of order $q\ge l$ holds exactly for this test function, so that the Galerkin orthogonality is recovered, i.e.
 \begin{equation}\label{poly_orthogonality}
-	\bar a(w^{h}, \mathcal T^{p}u)=\bar f(\mathcal T^{p}u)=\bar b(w, \mathcal T^{p}u)=\bar a(w, \mathcal T^{p}u)
+	\bar a(w^{h}, \mathcal T^{l}u)=\bar f(\mathcal T^{l}u)=\bar b(w, \mathcal T^{l}u)=\bar a(w, \mathcal T^{l}u)
 	\quad\Rightarrow\quad
 	\bar a(e,\mathcal T^{p}u)=0
 \end{equation}
 where the second equality holds because $w$ is the exact solution.
 Consequently the first term of Eq. \eqref{l2_start} reduces to
 \begin{equation}\label{l2_estimate}
-	\Vert e \Vert_{L_2}^2=\left|\bar a(e,u-\mathcal T^{p}u)\right|\le\gamma\Vert e \Vert_{H_2}\Vert u-\mathcal T^{p}u \Vert_{H_2}\le C h^{k-1}\Vert e \Vert_{H_2}\vert u \vert_{H^{k+1}}
+	\Vert e \Vert_{L_2}^2=\left|\bar a(e,u-\mathcal T^{l}u)\right|\le\gamma\Vert e \Vert_{H_2}\Vert u-\mathcal T^{p}u \Vert_{H_2}\le C h^{k-1}\Vert e \Vert_{H_2}\vert u \vert_{H^{k+1}}
 \end{equation}
-where $k=\min\{p,3\}$ \cite{}, and the restriction $k\le3$ originates from the $H^{4}$ regularity \eqref{regularity} of the dual solution.
-As $p=2$, $k=2$, and a combination of Eqs. \eqref{l2_estimate} and \eqref{regularity} gives
+where $k=\min\{p,q\}$ \cite{}, and the restriction $k\le3$ originates from the $H^{4}$ regularity \eqref{regularity} of the dual solution.
+As $p=2$ or $q = 2$, $k=2$, and a combination of Eqs. \eqref{l2_estimate} and \eqref{regularity} gives
 \begin{equation}\label{l2_p2_abs}
 	\Vert e \Vert_{L_2}^2\le C h\Vert e \Vert_{H_2}\vert u \vert_{H^{3}}\le C h\Vert e \Vert_{H_2}\Vert e \Vert_{L_2}
 	\quad
@@ -83,14 +84,14 @@ As $p=2$, $k=2$, and a combination of Eqs. \eqref{l2_estimate} and \eqref{regula
 	\quad
 	\Vert e \Vert_{L_2}\le C h\Vert e \Vert_{H_{2}}
 \end{equation}
-while for $p\ge3$, $k=3$, and a combination of Eqs. \eqref{l2_estimate} and \eqref{regularity} gives
+while for $p, q\ge3$, $k=3$, and a combination of Eqs. \eqref{l2_estimate} and \eqref{regularity} gives
 \begin{equation}\label{l2_p3_abs}
 	\Vert e \Vert_{L_2}^2\le C h^{2}\Vert e \Vert_{H_2}\vert u \vert_{H^{4}}\le C h^{2}\Vert e \Vert_{H_2}\Vert e \Vert_{L_2}
 	\quad\Rightarrow\quad
 	\Vert e \Vert_{L_2}\le C h^{2}\Vert e \Vert_{H_2}
 \end{equation}
-It turns out that the Aubin--Nitsche trick gains one order for $p=2$ and two orders for $p\ge3$, the latter being limited by the $H^{4}$ regularity of the dual solution.
-Consequently only when the order of the meshfree approximation is greater than two, i.e. $p\ge3$, can the $(p+1)$th order convergence rate of the $L_2$ error be achieved.
+It turns out that the Aubin--Nitsche trick gains one order for $p=2$ or $q=2$ and two orders for $p,q\ge3$, the latter being limited by the $H^{4}$ regularity of the dual solution.
+Consequently only when the order of the meshfree approximation is greater than two, i.e. $p,q\ge3$, can the $(p+1)$th order convergence rate of the $L_2$ error be achieved.
 
 \subsection{$H_1$ error estimate}\label{sec:h1}
 
