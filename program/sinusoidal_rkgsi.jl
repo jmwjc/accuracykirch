@@ -151,10 +151,43 @@ end
 function ensure_mesh(ndiv::Int)
     mkpath(mshdir)
     file = meshfile(ndiv)
-    if !isfile(file)
+    if !mesh_is_intact(file)
+        isfile(file) && @warn "incomplete mesh, regenerating" file
         generate_mesh(file, ndiv)
     end
     return file
+end
+
+# A mesh file is only reused when its $Nodes header agrees with the node lines
+# it actually contains.  A stale or interrupted write leaves the two out of
+# step, and gmsh then aborts with "Could not read nodes", which used to poison
+# the whole sweep because the failed read leaves gmsh initialized.
+function mesh_is_intact(file::String)
+    isfile(file) || return false
+    lines = readlines(file)
+    iN  = findfirst(==("\$Nodes"), lines)
+    iNE = findfirst(==("\$EndNodes"), lines)
+    iE  = findfirst(==("\$EndElements"), lines)
+    (iN === nothing || iNE === nothing || iE === nothing) && return false
+    header = split(strip(lines[iN+1]))
+    length(header) == 4 || return false
+    nblock = tryparse(Int, header[1])
+    nnode  = tryparse(Int, header[2])
+    (nblock === nothing || nnode === nothing) && return false
+    i = iN + 2
+    total = 0
+    for _ in 1:nblock
+        i > iNE && return false
+        block = split(strip(lines[i]))
+        length(block) == 4 || return false
+        nblocknodes = tryparse(Int, block[4])
+        nblocknodes === nothing && return false
+        block[3] == "0" || return true   # parametric block: leave to gmsh
+        # gmsh 4.1 writes each node as a tag line followed by its coordinates.
+        total += nblocknodes
+        i += 1 + 2*nblocknodes
+    end
+    return total == nnode && i == iNE
 end
 
 # Square mesh on (0,L) x (0,L) with physical groups Γ¹..Γ⁴, Γ and Ω.
@@ -259,119 +292,123 @@ function run_case(p::Int, q::Int, ndiv::Int)
     isfile(file) || error("mesh not found: $file; call ensure_mesh($ndiv) first")
 
     gmsh.initialize()
-    gmsh.open(file)
-    entities = getPhysicalGroups()
-    nodes = get𝑿ᵢ()
+    try
+        gmsh.open(file)
+        entities = getPhysicalGroups()
+        nodes = get𝑿ᵢ()
 
-    x, y, z = nodes.x, nodes.y, nodes.z
-    nʷ = length(nodes)
-    h = 1.0/ndiv
-    support = support_ratio(p)*h
-    αw = 1.0e3 * D / h^3
-    push!(nodes, :s₁ => fill(support, nʷ),
-                 :s₂ => fill(support, nʷ),
-                 :s₃ => fill(support, nʷ))
+        x, y, z = nodes.x, nodes.y, nodes.z
+        nʷ = length(nodes)
+        h = 1.0/ndiv
+        support = support_ratio(p)*h
+        αw = 1.0e3 * D / h^3
+        push!(nodes, :s₁ => fill(support, nʷ),
+                     :s₂ => fill(support, nʷ),
+                     :s₃ => fill(support, nʷ))
 
-    sp = RegularGrid(x, y, z; n = 3, γ = 5)
-    order = p == 2 ? 4 : p == 3 ? 4 : 6
+        sp = RegularGrid(x, y, z; n = 3, γ = 5)
+        order = p == 2 ? 4 : p == 3 ? 4 : 6
 
-    # --- w field -----------------------------------------------------------
-    elements_w = getElements(nodes, entities["Ω"], wtype(p), order, sp)
-    prescribe!(elements_w, :q => q̄)
-    set∇²𝝭!(elements_w)
+        # --- w field -----------------------------------------------------------
+        elements_w = getElements(nodes, entities["Ω"], wtype(p), order, sp)
+        prescribe!(elements_w, :q => q̄)
+        set∇²𝝭!(elements_w)
 
-    # --- independent moment field -----------------------------------------
-    elements_m = getPiecewiseElements(entities["Ω"], mtype(q), order)
-    if q <= 1
-        set∇𝝭!(elements_m)
-        push!(elements_m, :∂²𝝭∂x², :∂²𝝭∂y², :∂²𝝭∂x∂y)
-    else
-        set∇²𝝭!(elements_m)
+        # --- independent moment field -----------------------------------------
+        elements_m = getPiecewiseElements(entities["Ω"], mtype(q), order)
+        if q <= 1
+            set∇𝝭!(elements_m)
+            push!(elements_m, :∂²𝝭∂x², :∂²𝝭∂y², :∂²𝝭∂x∂y)
+        else
+            set∇²𝝭!(elements_m)
+        end
+
+        nₑ = length(elements_m)
+        nM = get𝑛𝑝(elements_m[1])
+        nᵐ = nₑ*nM
+
+        kᵐᵐ = COO(3*nᵐ, 3*nᵐ)
+        kᵐʷ = COO(3*nᵐ, nʷ)
+        fʷ  = zeros(nʷ)
+        fᵐ  = zeros(3*nᵐ)
+
+        (∫MC⁻¹MdΩ => elements_m)(kᵐᵐ; D = D, ν = ν)
+        (∫∇²MwdΩ  => (elements_m, elements_w))(kᵐʷ)
+        (∫wqdΩ    => elements_w)(fʷ)
+
+        # --- cell-boundary terms Γ_C ------------------------------------------
+        elements_Γ_w = getElements(nodes, entities["Γ"], wtype(p), GL5, sp;
+                                   normal = true)
+        elements_Γ_m = getPiecewiseBoundaryElements(entities["Γ"], entities["Ω"],
+                                                    mtype(q), GL5)
+        set∇𝝭!(elements_Γ_w)
+        set∇𝝭!(elements_Γ_m)
+        for op in (∫VwdΓ  => (elements_Γ_m, elements_Γ_w),
+                   ∫MθdΓ => (elements_Γ_m, elements_Γ_w),
+                   wP    => (elements_Γ_m, elements_Γ_w))
+            op(kᵐʷ)
+        end
+
+        # --- essential condition w = 0 on Γ ----------------------------------
+        elements_Γ¹_w = getElements(nodes, entities["Γ¹"], wtype(p), GL5, sp; normal = true)
+        elements_Γ²_w = getElements(nodes, entities["Γ²"], wtype(p), GL5, sp; normal = true)
+        elements_Γ³_w = getElements(nodes, entities["Γ³"], wtype(p), GL5, sp; normal = true)
+        elements_Γ⁴_w = getElements(nodes, entities["Γ⁴"], wtype(p), GL5, sp; normal = true)
+        elements_Γ¹_m = getElements(entities["Γ¹"], entities["Γ"], elements_Γ_m)
+        elements_Γ²_m = getElements(entities["Γ²"], entities["Γ"], elements_Γ_m)
+        elements_Γ³_m = getElements(entities["Γ³"], entities["Γ"], elements_Γ_m)
+        elements_Γ⁴_m = getElements(entities["Γ⁴"], entities["Γ"], elements_Γ_m)
+        for e in (elements_Γ¹_w, elements_Γ²_w, elements_Γ³_w, elements_Γ⁴_w)
+            prescribe!(e, :w => w, :g => w)
+            set∇𝝭!(e)
+        end
+        elements_Γᵍ_w = elements_Γ¹_w ∪ elements_Γ²_w ∪ elements_Γ³_w ∪ elements_Γ⁴_w
+        elements_Γᵍ_m = elements_Γ¹_m ∪ elements_Γ²_m ∪ elements_Γ³_m ∪ elements_Γ⁴_m
+        (∫VwdΓ => (elements_Γᵍ_m, elements_Γᵍ_w))(kᵐʷ, fᵐ)
+        (wP    => (elements_Γᵍ_m, elements_Γᵍ_w))(kᵐʷ, fᵐ)
+
+        # --- solve the saddle-point system ------------------------------------
+        # Penalty stabilization of the w block for the constant moment field.
+        kʷʷ = COO(nʷ, nʷ)
+        if q == 0
+            (∫αwwdΓ => elements_Γᵍ_w)(kʷʷ, fʷ; α = αw)
+        end
+
+        kmm = to_sparse(kᵐᵐ)
+        kmw = to_sparse(kᵐʷ)
+        kww = to_sparse(kʷʷ)
+        K = [kmm kmw; kmw' kww]
+        d = K \ [fᵐ; fʷ]
+        w_sol = d[3*nᵐ+1:3*nᵐ+nʷ]
+
+        # --- H2-equivalent error from the recovered moment --------------------
+        elements_m_post = getPiecewiseElements(entities["Ω"], mtype(q), post_order)
+        set𝝭!(elements_m_post)
+        H2, _, _ = moment_error(elements_m_post, d, nM)
+
+        # --- L2, H1 and deflection energy errors ------------------------------
+        push!(nodes, :d => w_sol)
+        Ωp = getElements(nodes, entities["Ω"], wtype(p), post_order, sp)
+        set∇²𝝭!(Ωp)
+        prescribe!(Ωp,
+                   :w        => w,
+                   :∂w∂x     => w₁,
+                   :∂w∂y     => w₂,
+                   :∂²w∂x²   => w₁₁,
+                   :∂²w∂x∂y  => w₁₂,
+                   :∂²w∂y²   => w₂₂)
+        L2 = L₂(Ωp)
+        H1, _ = H₁(Ωp)
+        He = Hₑ(Ωp; D = D, ν = ν)
+
+        return (; p, q, ndiv, h, nʷ, nₑ, nM,
+                n_moment_dofs = 3*nᵐ,
+                L2, H1, H2, He)
+    finally
+        # A failed case must not leave gmsh initialized, otherwise every
+        # later case in the sweep dies with "Gmsh has aleady been initialized".
+        gmsh.finalize()
     end
-
-    nₑ = length(elements_m)
-    nM = get𝑛𝑝(elements_m[1])
-    nᵐ = nₑ*nM
-
-    kᵐᵐ = COO(3*nᵐ, 3*nᵐ)
-    kᵐʷ = COO(3*nᵐ, nʷ)
-    fʷ  = zeros(nʷ)
-    fᵐ  = zeros(3*nᵐ)
-
-    (∫MC⁻¹MdΩ => elements_m)(kᵐᵐ; D = D, ν = ν)
-    (∫∇²MwdΩ  => (elements_m, elements_w))(kᵐʷ)
-    (∫wqdΩ    => elements_w)(fʷ)
-
-    # --- cell-boundary terms Γ_C ------------------------------------------
-    elements_Γ_w = getElements(nodes, entities["Γ"], wtype(p), GL5, sp;
-                               normal = true)
-    elements_Γ_m = getPiecewiseBoundaryElements(entities["Γ"], entities["Ω"],
-                                                mtype(q), GL5)
-    set∇𝝭!(elements_Γ_w)
-    set∇𝝭!(elements_Γ_m)
-    for op in (∫VwdΓ  => (elements_Γ_m, elements_Γ_w),
-               ∫MθdΓ => (elements_Γ_m, elements_Γ_w),
-               wP    => (elements_Γ_m, elements_Γ_w))
-        op(kᵐʷ)
-    end
-
-    # --- essential condition w = 0 on Γ ----------------------------------
-    elements_Γ¹_w = getElements(nodes, entities["Γ¹"], wtype(p), GL5, sp; normal = true)
-    elements_Γ²_w = getElements(nodes, entities["Γ²"], wtype(p), GL5, sp; normal = true)
-    elements_Γ³_w = getElements(nodes, entities["Γ³"], wtype(p), GL5, sp; normal = true)
-    elements_Γ⁴_w = getElements(nodes, entities["Γ⁴"], wtype(p), GL5, sp; normal = true)
-    elements_Γ¹_m = getElements(entities["Γ¹"], entities["Γ"], elements_Γ_m)
-    elements_Γ²_m = getElements(entities["Γ²"], entities["Γ"], elements_Γ_m)
-    elements_Γ³_m = getElements(entities["Γ³"], entities["Γ"], elements_Γ_m)
-    elements_Γ⁴_m = getElements(entities["Γ⁴"], entities["Γ"], elements_Γ_m)
-    for e in (elements_Γ¹_w, elements_Γ²_w, elements_Γ³_w, elements_Γ⁴_w)
-        prescribe!(e, :w => w, :g => w)
-        set∇𝝭!(e)
-    end
-    elements_Γᵍ_w = elements_Γ¹_w ∪ elements_Γ²_w ∪ elements_Γ³_w ∪ elements_Γ⁴_w
-    elements_Γᵍ_m = elements_Γ¹_m ∪ elements_Γ²_m ∪ elements_Γ³_m ∪ elements_Γ⁴_m
-    (∫VwdΓ => (elements_Γᵍ_m, elements_Γᵍ_w))(kᵐʷ, fᵐ)
-    (wP    => (elements_Γᵍ_m, elements_Γᵍ_w))(kᵐʷ, fᵐ)
-
-    # --- solve the saddle-point system ------------------------------------
-    # Penalty stabilization of the w block for the constant moment field.
-    kʷʷ = COO(nʷ, nʷ)
-    if q == 0
-        (∫αwwdΓ => elements_Γᵍ_w)(kʷʷ, fʷ; α = αw)
-    end
-
-    kmm = to_sparse(kᵐᵐ)
-    kmw = to_sparse(kᵐʷ)
-    kww = to_sparse(kʷʷ)
-    K = [kmm kmw; kmw' kww]
-    d = K \ [fᵐ; fʷ]
-    w_sol = d[3*nᵐ+1:3*nᵐ+nʷ]
-
-    # --- H2-equivalent error from the recovered moment --------------------
-    elements_m_post = getPiecewiseElements(entities["Ω"], mtype(q), post_order)
-    set𝝭!(elements_m_post)
-    H2, _, _ = moment_error(elements_m_post, d, nM)
-
-    # --- L2, H1 and deflection energy errors ------------------------------
-    push!(nodes, :d => w_sol)
-    Ωp = getElements(nodes, entities["Ω"], wtype(p), post_order, sp)
-    set∇²𝝭!(Ωp)
-    prescribe!(Ωp,
-               :w        => w,
-               :∂w∂x     => w₁,
-               :∂w∂y     => w₂,
-               :∂²w∂x²   => w₁₁,
-               :∂²w∂x∂y  => w₁₂,
-               :∂²w∂y²   => w₂₂)
-    L2 = L₂(Ωp)
-    H1, _ = H₁(Ωp)
-    He = Hₑ(Ωp; D = D, ν = ν)
-
-    gmsh.finalize()
-
-    return (; p, q, ndiv, h, nʷ, nₑ, nM,
-            n_moment_dofs = 3*nᵐ,
-            L2, H1, H2, He)
 end
 
 # ---------------------------------------------------------------------------
@@ -379,7 +416,7 @@ end
 # ---------------------------------------------------------------------------
 const SWEEP_PS    = (2, 3, 4)
 const SWEEP_QS    = (0, 1, 2)
-const SWEEP_NDIVS = (8, 16, 32, 64)
+const SWEEP_NDIVS = (8, 16, 24, 32, 48, 64, 96)
 
 function timestamp()
     return Dates.format(now(), "yyyymmdd_HHMMSS")
@@ -401,10 +438,9 @@ end
 function run_sweep(ps = SWEEP_PS, qs = SWEEP_QS,
                    outbase = default_outbase())
     # Generate every mesh once, before the solve loop.
-    ensure_mesh(8)
-    ensure_mesh(16)
-    ensure_mesh(32)
-    ensure_mesh(64)
+    for ndiv in SWEEP_NDIVS
+        ensure_mesh(ndiv)
+    end
 
     rows = NamedTuple[]
     for p in ps, q in qs, ndiv in SWEEP_NDIVS
@@ -477,47 +513,42 @@ function write_results(rows, outbase = default_outbase())
         note   = String[r.note for r in rows],
     )
 
-    rate_p = Int[]
-    rate_q = Int[]
-    norm   = String[]
-    r_8_16 = Any[]
-    r_16_32 = Any[]
-    r_32_64 = Any[]
-    r_all  = Any[]
+    # Rates are formed for every consecutive pair of SWEEP_NDIVS, so the table
+    # follows the sweep whatever its length; rate_all spans the first and last.
+    ndivs = sort(unique(r.ndiv for r in rows))
+    pairnames = ["rate_$(ndivs[i])_$(ndivs[i+1])" for i in 1:length(ndivs)-1]
+    rate_p  = Int[]
+    rate_q  = Int[]
+    norm    = String[]
+    rate_cols = [Any[] for _ in 1:length(pairnames)+1]
 
     for p in unique(r.p for r in rows), q in unique(r.q for r in rows)
         sub = sort([r for r in rows if r.p == p && r.q == q], by = r -> r.ndiv)
-        length(sub) == 4 || continue
+        length(sub) == length(ndivs) || continue
         ok = all(r -> r.valid == "yes", sub)
 
         for (name, key) in (("L2", :L2), ("H1", :H1), ("H2", :H2))
-            vals = [getproperty(r, key) for r in sub]
             push!(rate_p, p)
             push!(rate_q, q)
             push!(norm, name)
-            if ok && all(isfinite, vals) && all(v -> v > 0, vals)
-                push!(r_8_16,  log(vals[1]/vals[2])/log(2))
-                push!(r_16_32, log(vals[2]/vals[3])/log(2))
-                push!(r_32_64, log(vals[3]/vals[4])/log(2))
-                push!(r_all,   log(vals[1]/vals[4])/log(8))
+            if !ok
+                for col in rate_cols; push!(col, ""); end
+                continue
+            end
+            vals = [getproperty(r, key) for r in sub]
+            if all(isfinite, vals) && all(v -> v > 0, vals)
+                for i in 1:length(sub)-1
+                    push!(rate_cols[i], log(vals[i]/vals[i+1])/log(ndivs[i+1]/ndivs[i]))
+                end
+                push!(rate_cols[end], log(vals[1]/vals[end])/log(ndivs[end]/ndivs[1]))
             else
-                push!(r_8_16, "")
-                push!(r_16_32, "")
-                push!(r_32_64, "")
-                push!(r_all, "")
+                for col in rate_cols; push!(col, ""); end
             end
         end
     end
 
-    rates = (;
-        p = rate_p,
-        q = rate_q,
-        norm,
-        rate_8_16 = r_8_16,
-        rate_16_32 = r_16_32,
-        rate_32_64 = r_32_64,
-        rate_all = r_all,
-    )
+    rate_names = ["p", "q", "norm", pairnames..., "rate_all"]
+    rate_table = [Any[rate_p...], Any[rate_q...], Any[norm...], rate_cols...]
 
     config = (
         item = ["D", "nu", "L", "q0", "q definition", "error norm", "support"],
@@ -529,8 +560,7 @@ function write_results(rows, outbase = default_outbase())
 
     raw_file = write_csv(outbase * ".csv", String.(keys(raw)),
                          [Any[x for x in getproperty(raw, k)] for k in keys(raw)])
-    rate_file = write_csv(outbase * "_rates.csv", String.(keys(rates)),
-                          [Any[x for x in getproperty(rates, k)] for k in keys(rates)])
+    rate_file = write_csv(outbase * "_rates.csv", rate_names, rate_table)
     config_file = write_csv(outbase * "_config.csv", String.(keys(config)),
                             [Any[x for x in getproperty(config, k)] for k in keys(config)])
 
@@ -545,10 +575,9 @@ end
 # ---------------------------------------------------------------------------
 function main()
     if get(ARGS, 1, "") == "mesh"
-        ensure_mesh(8)
-        ensure_mesh(16)
-        ensure_mesh(32)
-        ensure_mesh(64)
+        for ndiv in SWEEP_NDIVS
+            ensure_mesh(ndiv)
+        end
         return
     end
 
