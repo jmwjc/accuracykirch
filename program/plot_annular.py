@@ -17,8 +17,13 @@ per norm
 Each (p, norm) figure holds the RKGSI and the Gauss curve of that p together
 with the theory reference slope; the combined figure overlays the three p of
 both methods for one norm.  The style of every figure can be edited
-independently in FIGURE_OVERRIDES below, the series styles in SERIES_STYLES and
-METHOD_STYLES.
+independently in FIGURE_OVERRIDES below -- every figure, including the combined
+one, has its own entry for xlim, ylim and theory_lines -- the series styles in
+SERIES_STYLES and METHOD_STYLES.  No title is drawn unless FIGURE_OVERRIDES sets
+one; font sizes, line width and marker size are per figure as well, and the
+reference slopes never show
+up in the legend: they are described by THEORY_LINE below and can be given per
+figure through the "theory_lines" field (number of lines, height, fade, colour).
 
 Only one mesh ladder is plotted: the newest result file defines the ladder
 (nr = ndiv = 4, 8, 16, 32 with nθ = 2 nr), and only the files recorded with that
@@ -55,6 +60,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib import colors as mcolors
 
 plt.rcParams.update({
     "mathtext.fontset": "cm",
@@ -83,14 +89,23 @@ YLAB = {
     "H1": r"$\log_{10}\Vert e\Vert_{H_1}$",
     "H2": r"$\log_{10}\Vert e\Vert_{H_2}$",
 }
-NORM_SUB = {"L2": "L_2", "H1": "H_1", "H2": "H_2"}
 
 # ===========================================================================
 # Style configuration -- edit this block
 # ===========================================================================
 
+# Sizes, thicknesses and fonts of one figure.  Every field can be overridden per
+# figure in FIGURE_OVERRIDES, and per curve through "series" (linewidth,
+# markeredgewidth, markersize).
 DEFAULT_FIG_STYLE = {
     "figsize": (FIG_W, FIG_H),
+    "title": None,          # None -> no title; a string is drawn as the title
+    "title_fontsize": 10,
+    "label_fontsize": 10,   # x and y axis labels
+    "tick_labelsize": 9,    # tick labels
+    "linewidth": 1.3,       # curve thickness
+    "markersize": 5.0,      # symbol size
+    "markeredgewidth": 1.1, # symbol edge
     "legend_loc": "best",
     "legend_fontsize": 7,
     "handlelength": 3.0,
@@ -99,18 +114,94 @@ DEFAULT_FIG_STYLE = {
     "labelspacing": 0.35,
     "legend_ncols": None,   # None -> 3 below the axes, 1 inside
     "legend_below": None,   # None -> True when the figure holds more than 6 curves
-    "title": None,          # None -> "$p = ..., H_i error$"
     "xlim": None,
     "ylim": None,
-    "theory_style": {"color": "black", "linestyle": "--", "linewidth": 1.0},
+    "theory_lines": None,   # None -> one line, see THEORY_LINE below
 }
 
-# Per-figure overrides.  Keys are (p, norm); any DEFAULT_FIG_STYLE field can be
-# overridden, and "series" overrides one curve at a time -- by p (`"p3"`) or by
-# p and method (`"p3_Gauss"`).
+# Reference lines of the theoretical slope.  Both constants hold lists, so every
+# figure can carry several lines:
+#
+#   THEORY_LINE_DEFAULTS : fields of one line that an entry does not set itself
+#   THEORY_LINE          : the default lines of every figure, one entry per line
+#
+# Add entries to THEORY_LINE to give all figures several lines at once; a list in
+# FIGURE_OVERRIDES[(key, norm)]["theory_lines"] replaces THEORY_LINE for that
+# figure only.  Per entry:
+#
+#   "slope" : integer rate, or None -> the analytic rate of p (see "p")
+#   "p"     : p whose analytic rate is used when "slope" is None (optional;
+#             defaults to the p of the figure; in the combined figure an entry
+#             without "slope" and "p" is drawn once per p, in the colour of p)
+#   "y"     : height of the right end, as a fraction of the visible y range
+#             (1 = top); the line spans the whole x range, so a steep line is
+#             simply clipped by the axes
+#   "fade"  : how much lighter the colour is, 0.0 = the given colour,
+#             1.0 = white (e.g. 0.6 -> 60 % lighter)
+#   "style" : matplotlib style of the line (color, linestyle, linewidth, ...)
+#
+# The lines never carry a legend label.
+THEORY_LINE_DEFAULTS = {
+    "slope": None,
+    "y": 0.90,
+    "fade": 0.0,
+    "style": {"color": "black", "linestyle": "--", "linewidth": 1.0},
+}
+
+THEORY_LINE = [
+    {"slope": None, "y": 0.90, "fade": 0.0,
+     "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+]
+
+# Key of the combined figures (all p in one axes) in FIGURE_OVERRIDES.
+COMBINED = "all"
+
+# Per-figure overrides.  Every figure has its own entry, so xlim, ylim and
+# theory_lines are configured one figure at a time: keys are (p, norm) for the
+# (p, norm) figures and (COMBINED, norm) for the combined figure of one norm.
+# Any DEFAULT_FIG_STYLE field can be overridden, and "series" overrides one
+# curve at a time -- by p (`"p3"`) or by p and method (`"p3_Gauss"`).  A None
+# value means "automatic".
 FIGURE_OVERRIDES = {
-    # (2, "L2"): {"legend_loc": "upper right"},
-    # (4, "H2"): {"series": {"p4_Gauss": {"marker": "D"}}},
+    # ---- p = 2 ----------------------------------------------------------
+    (2, "L2"): {"xlim": None, "ylim": None, "theory_lines": None},
+    (2, "H1"): {"xlim": None, "ylim": None, "theory_lines": None},
+    (2, "H2"): {"xlim": None, "ylim": None, "theory_lines": None},
+    # ---- p = 3 ----------------------------------------------------------
+    (3, "L2"): {"xlim": None, "ylim": None, "theory_lines": None},
+    (3, "H1"): {"xlim": None, "ylim": None, "theory_lines": None},
+    (3, "H2"): {"xlim": None, "ylim": None, "theory_lines": None},
+    # ---- p = 4 ----------------------------------------------------------
+    (4, "L2"): {"xlim": None, "ylim": None, "theory_lines": None},
+    (4, "H1"): {"xlim": None, "ylim": None, "theory_lines": None},
+    (4, "H2"): {"xlim": None, "ylim": None, "theory_lines": None},
+    # ---- combined figure, all p of one norm -----------------------------
+    (COMBINED, "L2"): {"xlim": None, "ylim": None, "theory_lines": None},
+    (COMBINED, "H1"): {"xlim": None, "ylim": None, "theory_lines": None},
+    (COMBINED, "H2"): {"xlim": None, "ylim": None, "theory_lines": None},
+
+    # Example: a single figure with three reference lines of different slope,
+    # interval, height and colour.
+    #
+    # (3, "H2"): {
+    #     "xlim": (-0.5, 0.5),
+    #     "ylim": (-3.0, -0.5),
+    #     "title": r"$p = 3$",
+    #     "title_fontsize": 12,
+    #     "label_fontsize": 12,
+    #     "tick_labelsize": 11,
+    #     "linewidth": 2.0,
+    #     "markersize": 7.0,
+    #     "markeredgewidth": 1.4,
+    #     "series": {"p3_Gauss": {"marker": "D", "linewidth": 1.0,
+    #                             "markersize": 4.0}},
+    #     "theory_lines": [
+    #         {"slope": 1, "y": 0.95, "fade": 0.4,
+    #          "style": {"color": "red", "linestyle": ":"}},
+    #         {"p": 2, "y": 0.80, "fade": 0.7},
+    #         {"y": 0.50, "style": {"linewidth": 2.0}},
+    #     ],
+    # },
 }
 
 # Base styles of the curves, one per p (the RKGSI sweep only runs q = p - 2);
@@ -122,15 +213,15 @@ SERIES_STYLES = {
 }
 
 # Style of the two integration schemes: solid with filled markers for RKGSI,
-# dashed with hollow markers for Gauss.  The labels carry the p-dependent q of
+# solid with hollow markers for GI.  The labels carry the p-dependent q of
 # the RKGSI moment field; Gauss has no moment degree.
 METHOD_STYLES = {
     "RKGSI": {"linestyle": "-", "fillstyle": "full", "alpha": 1.0},
-    "Gauss": {"linestyle": "--", "fillstyle": "none", "alpha": 0.95},
+    "Gauss": {"linestyle": "-", "fillstyle": "none", "alpha": 0.95},
 }
 METHOD_LABEL = {
-    "RKGSI": r"$\mathrm{{RKGSI}},\ p={p}\ (q={q})$",
-    "Gauss": r"$\mathrm{{Gauss}},\ p={p}$",
+    "RKGSI": r"$\mathrm{{RKGSI}}(p={p},\ q={q})$",
+    "Gauss": r"$\mathrm{{GI}}(p={p})$",
 }
 
 # ===========================================================================
@@ -229,9 +320,10 @@ def merge_results(paths):
     return rows, origin
 
 
-def merged_fig_style(p: int, norm: str):
+def merged_fig_style(key, norm: str):
+    """Style of one figure: `key` is a p, or COMBINED for the combined one."""
     style = dict(DEFAULT_FIG_STYLE)
-    style.update(FIGURE_OVERRIDES.get((p, norm), {}))
+    style.update(FIGURE_OVERRIDES.get((key, norm), {}))
     return style
 
 
@@ -255,17 +347,65 @@ def theory_slope(p: int, norm: str) -> int:
     return p - 1
 
 
-def add_reference_line(ax, slope: int, label: str, style: dict):
+def theory_specs(fig_style: dict, p: int, norm: str, drawn):
+    """Resolved reference lines of one axes, one entry per line to draw."""
+    entries = fig_style.get("theory_lines")
+    if entries is None:
+        entries = THEORY_LINE
+    specs = []
+    for entry in entries:
+        spec = dict(THEORY_LINE_DEFAULTS)
+        spec.update(entry)
+        style = dict(THEORY_LINE_DEFAULTS["style"])
+        style.update(entry.get("style", {}))
+        spec["style"] = style
+        spec.pop("x", None)        # every line spans the whole x range
+        style["color"] = faded(style["color"], spec["fade"])
+        pp = spec.pop("p", None)
+        if spec["slope"] is not None:
+            specs.append(spec)
+        elif pp is not None:
+            spec["slope"] = theory_slope(pp, norm)
+            specs.append(spec)
+        elif len(drawn) > 1:
+            # Combined figure: a line per p, coloured by p unless the entry
+            # gives its own style.
+            own = entry.get("style", {})
+            for d in drawn:
+                sub = dict(spec)
+                sub["style"] = dict(style)
+                sub["slope"] = theory_slope(d, norm)
+                if "color" not in own:
+                    sub["style"]["color"] = faded(SERIES_STYLES[d]["color"],
+                                                  spec["fade"])
+                if "linewidth" not in own:
+                    sub["style"]["linewidth"] = 0.9
+                if "alpha" not in own:
+                    sub["style"]["alpha"] = 0.85
+                specs.append(sub)
+        else:
+            spec["slope"] = theory_slope(p, norm)
+            specs.append(spec)
+    return specs
+
+
+def faded(color, fraction: float):
+    """Mix `color` towards white; `fraction` 0 keeps it, 1 gives white."""
+    f = min(max(float(fraction), 0.0), 1.0)
+    if f == 0.0:
+        return color
+    r, g, b = mcolors.to_rgb(color)
+    return (r + (1.0 - r)*f, g + (1.0 - g)*f, b + (1.0 - b)*f)
+
+
+def add_reference_line(ax, spec: dict):
+    """Draw one theoretical slope across the whole axes; no legend entry."""
     x0, x1 = ax.get_xlim()
     y0, y1 = ax.get_ylim()
-    xa = x0 + 0.05*(x1 - x0)
-    xb = x0 + 0.30*(x1 - x0)
-    yb = y1 - 0.10*(y1 - y0)
-    ya = yb - slope*(xb - xa)
-    if ya < y0 + 0.05*(y1 - y0):
-        ya = y0 + 0.05*(y1 - y0)
-        yb = ya + slope*(xb - xa)
-    ax.plot([xa, xb], [ya, yb], label=label, zorder=1, **style)
+    yb = y0 + spec["y"]*(y1 - y0)
+    ya = yb - spec["slope"]*(x1 - x0)
+    ax.plot([x0, x1], [ya, yb], label="_nolegend_", zorder=1,
+            clip_on=True, **spec["style"])
 
 
 def points_of(rows, p: int, method: str):
@@ -289,30 +429,30 @@ def draw(ax, rows, p: int, norm: str, fig_style: dict):
         ax.plot(x, y, label=st["label"], color=st["color"],
                 linestyle=st["linestyle"], marker=st["marker"],
                 fillstyle=st["fillstyle"], markeredgecolor=st["color"],
-                markersize=5.0, markeredgewidth=1.1, linewidth=1.3,
+                markersize=st.get("markersize", fig_style["markersize"]),
+                markeredgewidth=st.get("markeredgewidth",
+                                       fig_style["markeredgewidth"]),
+                linewidth=st.get("linewidth", fig_style["linewidth"]),
                 alpha=st["alpha"])
         drew = True
     return drew
 
 
-def finish(ax, p, norm, fig_style, single: bool, slopes=None):
-    ax.set_xlabel(r"$\log_{10} h$")
-    ax.set_ylabel(YLAB[norm])
-    if single:
-        ax.set_title(fig_style["title"] or
-                     rf"$p = {p},\ {NORM_SUB[norm]}\ \mathrm{{error}}$")
-    else:
-        ax.set_title(fig_style["title"] or
-                     rf"${NORM_SUB[norm]}\ \mathrm{{error}}$")
+def finish(ax, p, norm, fig_style, drawn):
+    ax.set_xlabel(r"$\log_{10} h$", fontsize=fig_style["label_fontsize"])
+    ax.set_ylabel(YLAB[norm], fontsize=fig_style["label_fontsize"])
+    ax.tick_params(labelsize=fig_style["tick_labelsize"])
+    if fig_style["title"]:
+        ax.set_title(fig_style["title"], fontsize=fig_style["title_fontsize"])
     ax.grid(True, which="major", linestyle=":", linewidth=0.5, alpha=0.7)
-    for pp, slope, style in slopes:
-        label = (rf"$\mathrm{{theory}}: {slope}$" if single
-                 else rf"$\mathrm{{theory}}\ p={pp}: {slope}$")
-        add_reference_line(ax, slope, label, style)
     if fig_style["xlim"] is not None:
         ax.set_xlim(fig_style["xlim"])
     if fig_style["ylim"] is not None:
         ax.set_ylim(fig_style["ylim"])
+    # The reference lines span the whole axes, so they are drawn after the
+    # limits are fixed.
+    for spec in theory_specs(fig_style, p, norm, drawn):
+        add_reference_line(ax, spec)
     # A crowded figure (both integration schemes) gets the legend below the
     # axes, so that it cannot cover the curves.
     ncurves = len(ax.get_legend_handles_labels()[0])
@@ -335,8 +475,7 @@ def plot_one(rows, p: int, norm: str):
     if not draw(ax, rows, p, norm, fs):
         plt.close(fig)
         return None
-    finish(ax, p, norm, fs, single=True,
-           slopes=[(p, theory_slope(p, norm), fs["theory_style"])])
+    finish(ax, p, norm, fs, [p])
     fig.tight_layout()
     out = OUT_DIR / f"annular_p{p}_{norm}.png"
     fig.savefig(out, dpi=DPI, bbox_inches="tight")
@@ -345,20 +484,13 @@ def plot_one(rows, p: int, norm: str):
 
 
 def plot_combined(rows, norm: str):
-    fs = merged_fig_style(4, norm)
-    fig, ax = plt.subplots(figsize=(FIG_W, FIG_H))
-    slopes = []
-    for p in PS:
-        if draw(ax, rows, p, norm, fs):
-            ref = dict(fs["theory_style"])
-            ref["color"] = SERIES_STYLES[p]["color"]
-            ref["linewidth"] = 0.9
-            ref["alpha"] = 0.85
-            slopes.append((p, theory_slope(p, norm), ref))
-    if not slopes:
+    fs = merged_fig_style(COMBINED, norm)
+    fig, ax = plt.subplots(figsize=fs["figsize"])
+    drawn = [p for p in PS if draw(ax, rows, p, norm, fs)]
+    if not drawn:
         plt.close(fig)
         return None
-    finish(ax, 4, norm, fs, single=False, slopes=slopes)
+    finish(ax, drawn[-1], norm, fs, drawn)
     fig.tight_layout()
     out = OUT_DIR / f"annular_convergence_{norm}.png"
     fig.savefig(out, dpi=DPI, bbox_inches="tight")

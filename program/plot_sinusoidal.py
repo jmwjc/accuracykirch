@@ -9,10 +9,13 @@ Output: 3 (p = 2, 3, 4) x 3 (L2, H1, H2) = 9 figures
 
 Each figure overlays all configurations:
   * RKGSI, q = 0, 1, 2
-  * all Gauss variants found in program/results/sinusoidal_gauss_*.csv
+  * the newest Gauss run in program/results/sinusoidal_gauss_*.csv
 
 The style of every figure can be edited independently in FIGURE_OVERRIDES
-below.  Global series styles are in SERIES_STYLES / GAUSS_STYLES.
+below.  Global series styles are in RKGSI_STYLES / GAUSS_STYLE.  No figure
+carries a title, and the theory reference slope never shows up in the legend:
+it is described by THEORY_LINE below and can be given per figure through the
+"theory_lines" field (number of lines, height, fade, colour).
 
 Dependencies:
     python3 -m pip install matplotlib
@@ -30,6 +33,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib import colors as mcolors
 
 plt.rcParams.update({
     "mathtext.fontset": "cm",
@@ -46,7 +50,7 @@ PS = (2, 3, 4)
 NORMS = ("L2", "H1", "H2")
 
 FIG_W = 4.0       # 3 figures across  -> 12 in
-FIG_H = 3.6       # 3 figures stacked -> 10.8 in
+FIG_H = 5.5       # 3 figures stacked -> 10.8 in
 DPI = 300
 
 YLAB = {
@@ -54,76 +58,139 @@ YLAB = {
     "H1": r"$\log_{10}\Vert e\Vert_{H_1}$",
     "H2": r"$\log_{10}\Vert e\Vert_{H_2}$",
 }
-NORM_SUB = {"L2": "L_2", "H1": "H_1", "H2": "H_2"}
 
 # ===========================================================================
 # Style configuration -- edit this block
 # ===========================================================================
 
 # Default style of one figure.  Every field can be overridden per figure in
-# FIGURE_OVERRIDES.
+# FIGURE_OVERRIDES, and per curve through "series" (linewidth, markeredgewidth,
+# markersize).
 DEFAULT_FIG_STYLE = {
     "figsize": (FIG_W, FIG_H),
+    "title": None,          # None -> no title; a string is drawn as the title
+    "title_fontsize": 10,
+    "label_fontsize": 16,   # x and y axis labels
+    "tick_labelsize": 10,    # tick labels
+    "linewidth": 1.5,       # curve thickness
+    "markersize": 5,      # symbol size
+    "markeredgewidth": 1.0, # symbol edge
     "legend_loc": "best",
-    "legend_fontsize": 7,
+    "legend_fontsize": 10,
     "handlelength": 3.0,
     "handletextpad": 0.6,
     "borderaxespad": 0.4,
     "labelspacing": 0.35,
-    "title": None,          # None -> "$p = ..., H_i error$"
     "xlim": None,
     "ylim": None,
-    "theory_style": {"color": "black", "linestyle": "--", "linewidth": 1.0},
+    "theory_lines": None,   # None -> one line, see THEORY_LINE below
 }
 
-# Per-figure overrides.  Keys are (p, norm).  Any DEFAULT_FIG_STYLE field can
-# be overridden, and "series" overrides one curve at a time.
+# Reference lines of the theoretical slope.  Both constants hold lists, so every
+# figure can carry several lines:
 #
-# Example:
-#   (2, "L2"): {
-#       "legend_loc": "upper right",
-#       "series": {
-#           "RKGSI_q0": {"color": "red", "linestyle": "--"},
-#           "GI_1": {"marker": "P"},
-#       },
-#   },
-FIGURE_OVERRIDES = {
-    # (2, "L2"): {},
-    # (2, "H1"): {},
-    # (2, "H2"): {},
-    # (3, "L2"): {},
-    # (3, "H1"): {},
-    # (3, "H2"): {},
-    # (4, "L2"): {},
-    # (4, "H1"): {},
-    # (4, "H2"): {},
+#   THEORY_LINE_DEFAULTS : fields of one line that an entry does not set itself
+#   THEORY_LINE          : the default lines of every figure, one entry per line
+#
+# Add entries to THEORY_LINE to give all figures several lines at once; a list in
+# FIGURE_OVERRIDES[(p, norm)]["theory_lines"] replaces THEORY_LINE for that
+# figure only.  Per entry:
+#
+#   "slope" : integer rate, or None -> the analytic rate of p (see "p")
+#   "p"     : p whose analytic rate is used when "slope" is None (optional;
+#             defaults to the p of the figure)
+#   "y"     : height of the right end, as a fraction of the visible y range
+#             (1 = top); the line spans the whole x range, so a steep line is
+#             simply clipped by the axes
+#   "fade"  : how much lighter the colour is, 0.0 = the given colour,
+#             1.0 = white (e.g. 0.6 -> 60 % lighter)
+#   "style" : matplotlib style of the line (color, linestyle, linewidth, ...)
+#
+# The lines never carry a legend label.
+THEORY_LINE_DEFAULTS = {
+    "slope": None,
+    "y": 0.90,
+    "fade": 0.0,
+    "style": {"color": "black", "linestyle": "--", "linewidth": 1.0},
 }
 
-# Base styles of the RKGSI curves.
+THEORY_LINE = [
+    {"slope": None, "y": 0.90, "fade": 0.0,
+     "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+]
+
+# Per-figure overrides.  Every figure has its own entry keyed by (p, norm), so
+# xlim, ylim and theory_lines are configured one figure at a time.  Any
+# DEFAULT_FIG_STYLE field can be overridden, and "series" overrides one curve at
+# a time.  A None value means "automatic".
+FIGURE_OVERRIDES = {
+    # ---- p = 2 ----------------------------------------------------------
+    (2, "L2"): {"xlim": None, "ylim": None, "theory_lines": None},
+    (2, "H1"): {"xlim": None, "ylim": None, "theory_lines": None},
+    (2, "H2"): {"xlim": None, "ylim": None, "theory_lines": None},
+    # ---- p = 3 ----------------------------------------------------------
+    (3, "L2"): {"xlim": None, "ylim": None, "theory_lines": None},
+    (3, "H1"): {"xlim": None, "ylim": None, "theory_lines": None},
+    (3, "H2"): {"xlim": None, "ylim": None, "theory_lines": None},
+    # ---- p = 4 ----------------------------------------------------------
+    (4, "L2"): {"xlim": None, "ylim": None, "theory_lines": None},
+    (4, "H1"): {"xlim": None, "ylim": None, "theory_lines": None},
+    (4, "H2"): {"xlim": (-2.,-0.75), "ylim": (-5.5,-1.0), "theory_lines": [
+            {"slope": 3, "y": 0.90, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"slope": 1, "y": 0.95, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+        ]
+    },
+
+    # Example: a single figure with three reference lines of different slope,
+    # interval, height and colour.
+    #
+    # (3, "H2"): {
+    #     "xlim": (-0.5, 0.5),
+    #     "ylim": (-3.0, -0.5),
+    #     "title": r"$p = 3$",
+    #     "title_fontsize": 12,
+    #     "label_fontsize": 12,
+    #     "tick_labelsize": 11,
+    #     "linewidth": 2.0,
+    #     "markersize": 7.0,
+    #     "markeredgewidth": 1.4,
+    #     "series": {"RKGSI_q0": {"color": "red", "linestyle": "--",
+    #                             "linewidth": 1.0, "markersize": 4.0},
+    #                "GI": {"marker": "P"}},
+    #     "theory_lines": [
+    #         {"slope": 1, "y": 0.95, "fade": 0.4,
+    #          "style": {"color": "red", "linestyle": ":"}},
+    #         {"p": 2, "y": 0.80, "fade": 0.7},
+    #         {"y": 0.50, "style": {"linewidth": 2.0}},
+    #     ],
+    # },
+}
+
+# Base styles of the RKGSI curves.  The labels are formatted with the p of the
+# figure and the q of the curve, so every figure names its own p.
 RKGSI_STYLES = {
     "RKGSI_q0": {
-        "label": r"$\mathrm{RKGSI},\ q=0$",
+        "label": r"$\mathrm{{RKGSI}}(p={p},\ q={q})$",
         "color": "C0", "linestyle": "-", "marker": "o",
     },
     "RKGSI_q1": {
-        "label": r"$\mathrm{RKGSI},\ q=1$",
+        "label": r"$\mathrm{{RKGSI}}(p={p},\ q={q})$",
         "color": "C1", "linestyle": "-", "marker": "s",
     },
     "RKGSI_q2": {
-        "label": r"$\mathrm{RKGSI},\ q=2$",
+        "label": r"$\mathrm{{RKGSI}}(p={p},\ q={q})$",
         "color": "C2", "linestyle": "-", "marker": "^",
     },
 }
 
-# Base styles of the Gauss variants.  GI_1, GI_2, ... are assigned in
-# chronological order of the matching CSV files.
-GAUSS_STYLES = [
-    {"label": r"$\mathrm{GI}_{1}$", "color": "C3", "linestyle": "--", "marker": "D"},
-    {"label": r"$\mathrm{GI}_{2}$", "color": "C4", "linestyle": ":",  "marker": "x"},
-    {"label": r"$\mathrm{GI}_{3}$", "color": "C5", "linestyle": "-.", "marker": "v"},
-    {"label": r"$\mathrm{GI}_{4}$", "color": "C6", "linestyle": (0, (3, 1, 1, 1)), "marker": "P"},
-    {"label": r"$\mathrm{GI}_{5}$", "color": "C7", "linestyle": (0, (1, 1)), "marker": "*"},
-]
+# Style of the Gauss-integration reference run; only the newest
+# sinusoidal_gauss_*.csv is drawn.
+GAUSS_STYLE = {
+    "label": r"$\mathrm{{GI}}(p={p})$",
+    "color": "C3", "linestyle": "-", "marker": "D",
+}
 
 # ===========================================================================
 
@@ -161,37 +228,47 @@ def read_results(path: Path):
     return rows
 
 
-def latest_rkgsi():
-    candidates = sorted(
-        glob.glob(str(RESULT_DIR / "sinusoidal_rkgsi_*.csv")),
-        key=os.path.getmtime,
-    )
-    candidates = [p for p in candidates if not p.endswith(("_rates.csv", "_config.csv"))]
-    fallback = RESULT_DIR / "sinusoidal_results.csv"
-    if candidates:
-        return Path(candidates[-1])
-    if fallback.is_file():
-        return fallback
-    return None
+def rkgsi_files():
+    """All RKGSI result files, oldest first (the legacy name is included)."""
+    files = [p for p in glob.glob(str(RESULT_DIR / "sinusoidal_rkgsi_*.csv"))
+             if not p.endswith(("_rates.csv", "_config.csv"))]
+    legacy = RESULT_DIR / "sinusoidal_results.csv"
+    if legacy.is_file():
+        files.append(str(legacy))
+    return [Path(p) for p in sorted(files, key=os.path.getmtime)]
 
 
-def gauss_runs():
-    files = sorted(
+def gauss_files():
+    """All Gauss result files, oldest first."""
+    return [Path(p) for p in sorted(
         [p for p in glob.glob(str(RESULT_DIR / "sinusoidal_gauss_*.csv"))
          if not p.endswith(("_rates.csv", "_config.csv"))],
-        key=os.path.getmtime,
-    )
-    runs = []
-    for i, path in enumerate(files):
-        base = GAUSS_STYLES[i] if i < len(GAUSS_STYLES) else {
-            "label": rf"$\mathrm{{GI}}_{{{i + 1}}}$",
-            "color": f"C{i % 10}", "linestyle": "--", "marker": "o",
-        }
-        runs.append((f"GI_{i + 1}", Path(path), dict(base)))
-    return runs
+        key=os.path.getmtime)]
+
+
+def rows_by_curve(files, curve):
+    """Rows of every file, taking each curve whole from its newest file.
+
+    The sweeps are often run one p (or one q) at a time, so reading only the
+    newest file would silently drop every curve it does not hold.  A curve is
+    therefore read from the newest file that contains it: `curve` maps a row to
+    the key of its curve, e.g. (p, q) for RKGSI and p for GI.
+    """
+    chosen = {}
+    for path in files:                      # oldest first, newest wins
+        for row in read_results(path):
+            chosen[curve(row)] = path
+    rows, origin = [], {}
+    for path in dict.fromkeys(chosen.values()):
+        kept = [r for r in read_results(path) if chosen[curve(r)] == path]
+        rows += kept
+        for row in kept:
+            origin[curve(row)] = path.name
+    return rows, origin
 
 
 def merged_fig_style(p: int, norm: str):
+    """Style of the (p, norm) figure."""
     style = dict(DEFAULT_FIG_STYLE)
     style.update(FIGURE_OVERRIDES.get((p, norm), {}))
     return style
@@ -213,23 +290,49 @@ def theory_slope(p: int, norm: str) -> int:
     return p - 1
 
 
-def add_reference_line(ax, slope: int, label: str, style: dict):
+def theory_specs(fig_style: dict, p: int, norm: str):
+    """Resolved reference lines of one axes, one entry per line to draw."""
+    entries = fig_style.get("theory_lines")
+    if entries is None:
+        entries = THEORY_LINE
+    specs = []
+    for entry in entries:
+        spec = dict(THEORY_LINE_DEFAULTS)
+        spec.update(entry)
+        style = dict(THEORY_LINE_DEFAULTS["style"])
+        style.update(entry.get("style", {}))
+        spec["style"] = style
+        spec.pop("x", None)        # every line spans the whole x range
+        style["color"] = faded(style["color"], spec["fade"])
+        pp = spec.pop("p", None)
+        if spec["slope"] is None:
+            spec["slope"] = theory_slope(p if pp is None else pp, norm)
+        specs.append(spec)
+    return specs
+
+
+def faded(color, fraction: float):
+    """Mix `color` towards white; `fraction` 0 keeps it, 1 gives white."""
+    f = min(max(float(fraction), 0.0), 1.0)
+    if f == 0.0:
+        return color
+    r, g, b = mcolors.to_rgb(color)
+    return (r + (1.0 - r)*f, g + (1.0 - g)*f, b + (1.0 - b)*f)
+
+
+def add_reference_line(ax, spec: dict):
+    """Draw one theoretical slope across the whole axes; no legend entry."""
     x0, x1 = ax.get_xlim()
     y0, y1 = ax.get_ylim()
-    xa = x0 + 0.05*(x1 - x0)
-    xb = x0 + 0.30*(x1 - x0)
-    yb = y1 - 0.10*(y1 - y0)
-    ya = yb - slope*(xb - xa)
-    if ya < y0 + 0.05*(y1 - y0):
-        ya = y0 + 0.05*(y1 - y0)
-        yb = ya + slope*(xb - xa)
-    ax.plot([xa, xb], [ya, yb], label=label, zorder=1, **style)
+    yb = y0 + spec["y"]*(y1 - y0)
+    ya = yb - spec["slope"]*(x1 - x0)
+    ax.plot([x0, x1], [ya, yb], label="_nolegend_", zorder=1,
+            clip_on=True, **spec["style"])
 
 
 def plot_one(p: int, norm: str, rkgsi, gauss):
     fs = merged_fig_style(p, norm)
     fig, ax = plt.subplots(figsize=fs["figsize"])
-
     # RKGSI q = 0, 1, 2
     for q in (0, 1, 2):
         pts = sorted(
@@ -242,37 +345,40 @@ def plot_one(p: int, norm: str, rkgsi, gauss):
         st = merged_series_style(RKGSI_STYLES[sid], fs, sid)
         x = [math.log10(r["h"]) for r in pts]
         y = [math.log10(r[norm]) for r in pts]
-        ax.plot(x, y, label=st["label"], color=st["color"],
+        ax.plot(x, y, label=st["label"].format(p=p, q=q), color=st["color"],
                 linestyle=st["linestyle"], marker=st["marker"],
-                markersize=4.5, linewidth=1.3)
+                markersize=st.get("markersize", fs["markersize"]),
+                markeredgewidth=st.get("markeredgewidth",
+                                       fs["markeredgewidth"]),
+                linewidth=st.get("linewidth", fs["linewidth"]))
 
-    # Gauss variants
-    for sid, path, base in gauss:
-        pts = sorted(
-            [r for r in read_results(path) if r["p"] == p],
-            key=lambda r: r["h"],
-        )
-        if not pts:
-            continue
-        st = merged_series_style(base, fs, sid)
+    # Gauss integration reference run
+    pts = sorted([r for r in gauss if r["p"] == p], key=lambda r: r["h"])
+    if pts:
+        st = merged_series_style(GAUSS_STYLE, fs, "GI")
         x = [math.log10(r["h"]) for r in pts]
         y = [math.log10(r[norm]) for r in pts]
-        ax.plot(x, y, label=st["label"], color=st["color"],
+        ax.plot(x, y, label=st["label"].format(p=p), color=st["color"],
                 linestyle=st["linestyle"], marker=st["marker"],
-                markersize=4.5, linewidth=1.3)
+                markersize=st.get("markersize", fs["markersize"]),
+                markeredgewidth=st.get("markeredgewidth",
+                                       fs["markeredgewidth"]),
+                linewidth=st.get("linewidth", fs["linewidth"]))
 
-    ax.set_xlabel(r"$\log_{10} h$")
-    ax.set_ylabel(YLAB[norm])
-    title = fs["title"] or rf"$p = {p},\ {NORM_SUB[norm]}\ \mathrm{{error}}$"
-    ax.set_title(title)
+    ax.set_xlabel(r"$\log_{10} h$", fontsize=fs["label_fontsize"])
+    ax.set_ylabel(YLAB[norm], fontsize=fs["label_fontsize"])
+    ax.tick_params(labelsize=fs["tick_labelsize"])
+    if fs["title"]:
+        ax.set_title(fs["title"], fontsize=fs["title_fontsize"])
     ax.grid(True, which="major", linestyle=":", linewidth=0.5, alpha=0.7)
-    add_reference_line(ax, theory_slope(p, norm),
-                       rf"$\mathrm{{theory}}: {theory_slope(p, norm)}$",
-                       fs["theory_style"])
     if fs["xlim"] is not None:
         ax.set_xlim(fs["xlim"])
     if fs["ylim"] is not None:
         ax.set_ylim(fs["ylim"])
+    # The reference lines span the whole axes, so they are drawn after the
+    # limits are fixed.
+    for spec in theory_specs(fs, p, norm):
+        add_reference_line(ax, spec)
     ax.legend(fontsize=fs["legend_fontsize"], frameon=False,
               loc=fs["legend_loc"], handlelength=fs["handlelength"],
               handletextpad=fs["handletextpad"],
@@ -289,15 +395,24 @@ def plot_one(p: int, norm: str, rkgsi, gauss):
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    rkgsi_path = latest_rkgsi()
-    if rkgsi_path is None:
+    rkgsi_src = rkgsi_files()
+    if not rkgsi_src:
         raise SystemExit("no RKGSI CSV found in program/results/")
-    rkgsi = read_results(rkgsi_path)
-    gauss = gauss_runs()
+    rkgsi, rkgsi_from = rows_by_curve(rkgsi_src, lambda r: (r["p"], r["q"]))
+    gauss, gauss_from = rows_by_curve(gauss_files(), lambda r: r["p"])
 
-    print(f"RKGSI: {rkgsi_path}")
-    for sid, path, _ in gauss:
-        print(f"Gauss: {path}  ->  {sid}")
+    print(f"RKGSI: {len(rkgsi)} row(s), each curve from its newest file")
+    for (p, q), name in sorted(rkgsi_from.items()):
+        print(f"  p = {p}, q = {q}: {name}")
+    print(f"Gauss: {len(gauss)} row(s), each curve from its newest file")
+    for p, name in sorted(gauss_from.items()):
+        print(f"  p = {p}: {name}")
+    for p in PS:
+        for q in (0, 1, 2):
+            if (p, q) not in rkgsi_from:
+                print(f"  warning: no RKGSI rows for p = {p}, q = {q}")
+        if p not in gauss_from:
+            print(f"  warning: no GI rows for p = {p}")
 
     written = []
     for p in PS:
