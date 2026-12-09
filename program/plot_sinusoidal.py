@@ -133,7 +133,14 @@ FIGURE_OVERRIDES = {
     (3, "H1"): {"xlim": None, "ylim": None, "theory_lines": None},
     (3, "H2"): {"xlim": None, "ylim": None, "theory_lines": None},
     # ---- p = 4 ----------------------------------------------------------
-    (4, "L2"): {"xlim": None, "ylim": None, "theory_lines": None},
+    (4, "L2"): {"xlim": (-2.0,-0.8), "ylim": (-11,-1), "theory_lines": [
+            {"slope": 5, "y": 0.74, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"slope": 4, "y": 0.76, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"slope": 2, "y": 0.95, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+    ]},
     (4, "H1"): {"xlim": None, "ylim": None, "theory_lines": None},
     (4, "H2"): {"xlim": (-2.,-0.75), "ylim": (-5.5,-1.0), "theory_lines": [
             {"slope": 3, "y": 0.90, "fade": 0.5,
