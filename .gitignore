@@ -52,6 +52,7 @@ Thumbs.db
 # Python cache
 __pycache__/
 *.pyc
+.venv/
 
 # Other intermediate files
 *.ps

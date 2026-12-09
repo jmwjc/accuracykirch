@@ -1,0 +1,17 @@
+# Python environment of the result-processing / plotting scripts in program/
+# (plot_circle.py, plot_sinusoidal.py, plot_annular.py, plot_triangle.py,
+# plot_circle_mesh.jl is Julia and needs none of this).
+#
+# One-time setup from the project root:
+#
+#     uv venv --python 3.13 .venv
+#     uv pip install --python .venv/bin/python -r requirements.txt
+#
+# Then run the scripts with the environment's interpreter:
+#
+#     .venv/bin/python program/plot_circle.py
+#
+# Ad-hoc alternative without a venv (resolves the same wheel on the fly):
+#
+#     uv run --with matplotlib python program/plot_circle.py
+matplotlib==3.11.2
