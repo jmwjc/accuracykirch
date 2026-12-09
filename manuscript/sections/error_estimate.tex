@@ -41,7 +41,8 @@ For a sufficiently smooth solution $w\in H^{m+1}$ with $m>p,q$, i.e. $k=p$ and $
 \begin{equation}\label{h2_estimate_pq}
 	\Vert e \Vert_{H_2}\le C h^{p-1}\vert w \vert_{H_{p+1}}+C h^{q-1}\vert w \vert_{H_{q+1}}
 \end{equation}
-Eq. \eqref{h2_estimate_pq} comprises two parts, of which the first stems from the standard interpolation error and the second is attributed to the loss of the Galerkin orthogonality condition induced by the numerical integration.
+Eq. \eqref{h2_estimate_pq} comprises two parts, of which the first stems from the standard interpolation error and it is controlled by consistency condition, so it can be namely consistency error.
+The second is attributed to the loss of the Galerkin orthogonality condition induced by the numerical integration and it is governed by variational consistency and we can named it by variational consistency error.
 
 \subsection{$L_2$ error estimate}\label{sec:l2}
 
@@ -55,9 +56,9 @@ It is noted that the dual problem \eqref{dual} is posed in the whole space $H_2$
 This problem is equivalent to the strong form $\bar D u_{,iijj}=e$ in $\Omega$ together with the homogeneous boundary conditions.
 Provided that the domain $\Omega$ is convex, the elliptic regularity \cite{} of Eq. \eqref{dual} yields:
 \begin{equation}\label{regularity}
-	\vert u \vert_{H^{k}}\le C\Vert e \Vert_{L_2},\quad k\le 4
+	\vert u \vert_{H_{k}}\le C\Vert e \Vert_{L_2},\quad k\le 4
 \end{equation}
-Taking $v=e$ in Eq. \eqref{dual} and introducing the $l$-th order polynomial interpolant $\mathcal T^{l}u$ of $u$, where, $l\ge 2$ should be required such that the $H_2$ interpolation error is existed.
+Taking $v=e$ in Eq. \eqref{dual} and introducing the $l$-th order Lagrangian interpolant $\mathcal T^{l}u$ of $u$, where, $l\ge 2$ should be required such that the $H_2$ interpolation error is existed.
 In this context, the $L_2$ norm of the error reads:
 \begin{equation}\label{l2_start}
 	\Vert e \Vert_{L_2}^2=(e,e)_{L_2}=\bar a(e,u)=\bar a(e,u-\mathcal T^{l}u)+\bar a(e,\mathcal T^{l}u)
@@ -68,15 +69,23 @@ On the other hand, because $\mathcal T^{l}u$ is a polynomial, the variational co
 \begin{equation}\label{poly_orthogonality}
 	\bar a(w^{h}, \mathcal T^{l}u)=\bar f(\mathcal T^{l}u)=\bar b(w, \mathcal T^{l}u)=\bar a(w, \mathcal T^{l}u)
 	\quad\Rightarrow\quad
-	\bar a(e,\mathcal T^{p}u)=0
+	\bar a(e,\mathcal T^{l}u)=0
 \end{equation}
 where the second equality holds because $w$ is the exact solution.
-Consequently the first term of Eq. \eqref{l2_start} reduces to
-\begin{equation}\label{l2_estimate}
-	\Vert e \Vert_{L_2}^2=\left|\bar a(e,u-\mathcal T^{l}u)\right|\le\gamma\Vert e \Vert_{H_2}\Vert u-\mathcal T^{p}u \Vert_{H_2}\le C h^{k-1}\Vert e \Vert_{H_2}\vert u \vert_{H^{k+1}}
+It should be noted that, when $p$ or $q$ is less than $2$, the assumption of Eq. \eqref{poly_orthogonality} is no longer satisfied, and the $L_2$ error of Eq. \eqref{l2_start} will be just limited by:
+\begin{equation}
+	\Vert e \Vert_{L_2}^2 = \bar a(e,u) \le \Vert e \Vert_{H_2} \vert u \vert_{H_k} \le C \Vert e \Vert_{H_2} \Vert e \Vert_{L_2}
+	\quad
+	\Rightarrow
+	\quad
+	\Vert e \Vert_{L_2} \le C \Vert e \Vert_{H_2}
 \end{equation}
-where $k=\min\{p,q\}$ \cite{}, and the restriction $k\le3$ originates from the $H^{4}$ regularity \eqref{regularity} of the dual solution.
-As $p=2$ or $q = 2$, $k=2$, and a combination of Eqs. \eqref{l2_estimate} and \eqref{regularity} gives
+In the contrary, as $p,q\ge 2$, the first term of Eq. \eqref{l2_start} reduces to
+\begin{equation}\label{l2_estimate}
+	\Vert e \Vert_{L_2}^2=\left|\bar a(e,u-\mathcal T^{l}u)\right|\le\gamma\Vert e \Vert_{H_2}\Vert u-\mathcal T^{l}u \Vert_{H_2}\le C h^{k-1}\Vert e \Vert_{H_2}\vert u \vert_{H^{k+1}}
+\end{equation}
+where $k=\min\{p,q, 3\}\ge 2$, and the restriction $k\le3$ originates from the $H_{4}$ regularity \eqref{regularity} of the dual solution.
+As $p=2$ or $q = 2$, $k=2$, and a combination of Eqs. \eqref{l2_estimate} and \eqref{regularity} gives:
 \begin{equation}\label{l2_p2_abs}
 	\Vert e \Vert_{L_2}^2\le C h\Vert e \Vert_{H_2}\vert u \vert_{H^{3}}\le C h\Vert e \Vert_{H_2}\Vert e \Vert_{L_2}
 	\quad
@@ -84,14 +93,13 @@ As $p=2$ or $q = 2$, $k=2$, and a combination of Eqs. \eqref{l2_estimate} and \e
 	\quad
 	\Vert e \Vert_{L_2}\le C h\Vert e \Vert_{H_{2}}
 \end{equation}
-while for $p, q\ge3$, $k=3$, and a combination of Eqs. \eqref{l2_estimate} and \eqref{regularity} gives
+while for $p, q\ge3$, $k=3$, and a combination of Eqs. \eqref{l2_estimate} and \eqref{regularity} gives:
 \begin{equation}\label{l2_p3_abs}
 	\Vert e \Vert_{L_2}^2\le C h^{2}\Vert e \Vert_{H_2}\vert u \vert_{H^{4}}\le C h^{2}\Vert e \Vert_{H_2}\Vert e \Vert_{L_2}
 	\quad\Rightarrow\quad
 	\Vert e \Vert_{L_2}\le C h^{2}\Vert e \Vert_{H_2}
 \end{equation}
 It turns out that the Aubin--Nitsche trick gains one order for $p=2$ or $q=2$ and two orders for $p,q\ge3$, the latter being limited by the $H^{4}$ regularity of the dual solution.
-Consequently only when the order of the meshfree approximation is greater than two, i.e. $p,q\ge3$, can the $(p+1)$th order convergence rate of the $L_2$ error be achieved.
 
 \subsection{$H_1$ error estimate}\label{sec:h1}
 
@@ -103,20 +111,46 @@ The $H_1$ error is estimated in the same manner, by introducing a further dual p
 For the same reason as that discussed for Eq. \eqref{dual}, all the additional boundary terms in $\bar a$ vanish for $z$ as well, so that Eq. \eqref{dual_h1} is equivalent to the classical strong form with the homogeneous boundary conditions.
 The elliptic regularity \cite{} of Eq. \eqref{dual_h1} then gives
 \begin{equation}\label{regularity_h1}
-	\vert z \vert_{H^{k}}\le C\Vert e \Vert_{H_1},\quad k\le 3
+	\vert z \vert_{H_{k}}\le C\Vert e \Vert_{H_1},\quad k\le 3
 \end{equation}
-Taking $v=e$ in Eq. \eqref{dual_h1} and introducing the quadratic Lagrange interpolant $\mathcal T^{2}z$ of $z$, the $H_1$ norm of the error reads
+Taking $v=e$ in Eq. \eqref{dual_h1} and introducing the $l$-th order Lagrangian interpolant $\mathcal T^{l}z$ of $z$, $l\ge 2$. And the $H_1$ norm of the error reads
 \begin{equation}\label{h1_start}
-	\Vert e \Vert_{H_1}^2=\bar a(e,z)=\bar a(e,z-\mathcal T^{2}z)+\bar a(e,\mathcal T^{2}z)
+	\Vert e \Vert_{H_1}^2=\bar a(e,z)=\bar a(e,z-\mathcal T^{l}z)+\bar a(e,\mathcal T^{l}z)
 \end{equation}
-By the same argument as that of Eq. \eqref{poly_orthogonality}, the second term vanishes, since $\mathcal T^{2}z\in P^2\subseteq W^h$ and, for $q\ge2$, the discrete solution fulfils the exact weak form for such a test function.
-It is noted that only $q\ge2$ is required here, which is milder than the requirement $q\ge3$ for the optimal $L_2$ rate.
-Hence
+By the same argument as that of Eq. \eqref{poly_orthogonality}, the second term vanishes while $l\le\min\{p,q\}$, since $\mathcal T^{l}z\in P^p\subseteq W^h$ and, for $q\ge l$, the discrete solution fulfils the exact weak form for such a test function.
+As $p$ or $q$ is less than $2$, the $H_1$ error is directly bounded by $H_2$ error without $h$ as:
+\begin{equation}
+	\Vert e \Vert_{H_1}^2 = \bar a(e,z) \le \Vert e \Vert_{H_2} \vert z \vert_{H_2} \le C \Vert e \Vert_{H_1} \Vert e \Vert_{L_2}
+	\quad
+	\Rightarrow
+	\quad
+	\Vert e \Vert_{L_2} \le C \Vert e \Vert_{H_2}
+\end{equation}
+As $p,q\ge 2$, due to the Galerkin orthogonality of $\bar a(e,\mathcal T^l z) = 0$, the $H_1$ error will be limited by:
 \begin{equation}\label{h1_estimate}
-	\Vert e \Vert_{H_1}^2=\left|\bar a(e,z-\mathcal T^{2}z)\right|\le\gamma\Vert e \Vert_{H_2}\Vert z-\mathcal T^{2}z \Vert_{H_2}\le C h\Vert e \Vert_{H_2}\vert z \vert_{H^{3}}\le C h\Vert e \Vert_{H_2}\Vert e \Vert_{H_1}
+	\Vert e \Vert_{H_1}^2=\left|\bar a(e,z-\mathcal T^{l}z)\right|\le\gamma\Vert e \Vert_{H_2}\Vert z-\mathcal T^{l}z \Vert_{H_2}\le C h\Vert e \Vert_{H_2}\vert z \vert_{H^{3}}\le C h\Vert e \Vert_{H_2}\Vert e \Vert_{H_1}
 \end{equation}
 equivalently
 \begin{equation}\label{h1_gain}
 	\Vert e \Vert_{H_1}\le C h\Vert e \Vert_{H_2}
 \end{equation}
-Eq. \eqref{h1_gain} indicates that the convergence rate of the $H_1$ error is one order higher than that of the $H_2$ error one order from the Aubin--Nitsche trick.
+due to the $H_3$ regularity \eqref{regularity_h1} and $l \ge 2$, for Galerkin methods with $p,q \ge 2$, the convergence rate of the $H_1$ error is one order higher than that of the $H_2$ error one order from the Aubin--Nitsche trick.
+
+The Table \ref{thoery_converegence_rate} summarizes the theoretical convergence rate of $H_2$, $H_1$ and $L_2$ errors from Eqs \eqref{h2_estimate_pq} to \eqref{h1_gain}.
+It should be noted that these theoretical convergence rate is under the assumption of sufficient refine nodal distribution.
+In practically, the consistency error and variational consistency error always work together on error, and a higher order integration scheme or a uniform nodal distribution used in Galerkin method will lower the variational consistency error, resulting that the error of method is temporally controlled by consistency error even $p>q$. 
+For instance as shown in Section \ref{sec:sinusoidal}, the traditional Gaussian integration based Galerkin meshfree method with only has the variational consistency of $q=1$, however these methods can obtain a higher convergece rate than expect.
+
+
+\begin{table}[width=.6\linewidth,cols=4,pos=h]
+\caption{Theoretical error convergence rate for Galerkin methods ($r = \min\{p,q\}$) }\label{thoery_converegence_rate}
+\begin{tabular*}{\tblwidth}{@{} LCCC@{} }
+\toprule
+Methods & $H_2$ error & $H_1$ error & $L_2$ error\\
+\midrule
+$r<2$ & $0$ & $0$ & $0$ \\
+$r=2$ & $1$ & $2$ & $2$ \\
+$r>2$ & $r-1$ & $r$ & $r+1$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
