@@ -48,6 +48,7 @@ OUT_DIR = ROOT / "program" / "figures" / "sinusoidal_plots"
 
 PS = (2, 3, 4)
 NORMS = ("L2", "H1", "H2")
+COMBINED = "all"   # key of the combined figures in FIGURE_OVERRIDES
 
 FIG_W = 4.0       # 3 figures across  -> 12 in
 FIG_H = 5.5       # 3 figures stacked -> 10.8 in
@@ -173,7 +174,25 @@ FIGURE_OVERRIDES = {
     #         {"y": 0.50, "style": {"linewidth": 2.0}},
     #     ],
     # },
-}
+    # ---- combined figure, all p of one norm -----------------------------
+    (COMBINED, "L2"): {"legend_loc": "lower right", "legend_fontsize": 9, "xlim": (-1.97, -0.81), "ylim": (-9.41, -0.33), "theory_lines": [
+            {"p": 2, "y": 0.882, "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"p": 3, "y": 0.644, "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"p": 4, "y": 0.607, "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+        ]
+    },
+    (COMBINED, "H1"): {"legend_loc": "lower right", "legend_fontsize": 9, "xlim": (-1.97, -0.81), "ylim": (-7.78, -0.27), "theory_lines": [
+            {"p": 2, "y": 0.862, "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"p": 3, "y": 0.559, "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"p": 4, "y": 0.602, "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+        ]
+    },
+    (COMBINED, "H2"): {"legend_loc": "lower right", "legend_fontsize": 9, "xlim": (-1.97, -0.81), "ylim": (-5.30, -0.28), "theory_lines": [
+            {"p": 2, "y": 0.840, "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"p": 3, "y": 0.885, "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"p": 4, "y": 0.702, "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+        ]
+    },}
 
 # Base styles of the RKGSI curves.  The labels are formatted with the p of the
 # figure and the q of the curve, so every figure names its own p.
@@ -337,11 +356,10 @@ def add_reference_line(ax, spec: dict):
             clip_on=True, **spec["style"])
 
 
-def plot_one(p: int, norm: str, rkgsi, gauss):
-    fs = merged_fig_style(p, norm)
-    fig, ax = plt.subplots(figsize=fs["figsize"])
-    # RKGSI q = 0, 1, 2
-    for q in (0, 1, 2):
+def draw(ax, rkgsi, gauss, p: int, norm: str, fig_style: dict,
+         optimal_only: bool = False):
+    """Draw the curves of one p; optimal_only keeps q = p - 2 only."""
+    for q in ((p - 2,) if optimal_only else (0, 1, 2)):
         pts = sorted(
             [r for r in rkgsi if r["p"] == p and r["q"] == q],
             key=lambda r: r["h"],
@@ -349,48 +367,72 @@ def plot_one(p: int, norm: str, rkgsi, gauss):
         if not pts:
             continue
         sid = f"RKGSI_q{q}"
-        st = merged_series_style(RKGSI_STYLES[sid], fs, sid)
+        st = merged_series_style(RKGSI_STYLES[sid], fig_style, sid)
         x = [math.log10(r["h"]) for r in pts]
         y = [math.log10(r[norm]) for r in pts]
         ax.plot(x, y, label=st["label"].format(p=p, q=q), color=st["color"],
                 linestyle=st["linestyle"], marker=st["marker"],
-                markersize=st.get("markersize", fs["markersize"]),
+                markersize=st.get("markersize", fig_style["markersize"]),
                 markeredgewidth=st.get("markeredgewidth",
-                                       fs["markeredgewidth"]),
-                linewidth=st.get("linewidth", fs["linewidth"]))
+                                       fig_style["markeredgewidth"]),
+                linewidth=st.get("linewidth", fig_style["linewidth"]))
 
     # Gauss integration reference run
     pts = sorted([r for r in gauss if r["p"] == p], key=lambda r: r["h"])
     if pts:
-        st = merged_series_style(GAUSS_STYLE, fs, "GI")
+        st = merged_series_style(GAUSS_STYLE, fig_style, "GI")
         x = [math.log10(r["h"]) for r in pts]
         y = [math.log10(r[norm]) for r in pts]
-        ax.plot(x, y, label=st["label"].format(p=p), color=st["color"],
-                linestyle=st["linestyle"], marker=st["marker"],
-                markersize=st.get("markersize", fs["markersize"]),
-                markeredgewidth=st.get("markeredgewidth",
-                                       fs["markeredgewidth"]),
-                linewidth=st.get("linewidth", fs["linewidth"]))
+        if optimal_only:
+            # In a combined figure the Gauss run takes the colour of its p and
+            # a hollow marker, so the two curves of one p stay apart.
+            color = RKGSI_STYLES[f"RKGSI_q{p - 2}"]["color"]
+            ax.plot(x, y, label=st["label"].format(p=p), color=color,
+                    linestyle=st["linestyle"], marker=st["marker"],
+                    fillstyle="none", markeredgecolor=color,
+                    markersize=st.get("markersize", fig_style["markersize"]),
+                    markeredgewidth=st.get("markeredgewidth",
+                                           fig_style["markeredgewidth"]),
+                    linewidth=st.get("linewidth", fig_style["linewidth"]))
+        else:
+            ax.plot(x, y, label=st["label"].format(p=p), color=st["color"],
+                    linestyle=st["linestyle"], marker=st["marker"],
+                    markersize=st.get("markersize", fig_style["markersize"]),
+                    markeredgewidth=st.get("markeredgewidth",
+                                           fig_style["markeredgewidth"]),
+                    linewidth=st.get("linewidth", fig_style["linewidth"]))
+    return True
 
-    ax.set_xlabel(r"$\log_{10} h$", fontsize=fs["label_fontsize"])
-    ax.set_ylabel(YLAB[norm], fontsize=fs["label_fontsize"])
-    ax.tick_params(labelsize=fs["tick_labelsize"])
-    if fs["title"]:
-        ax.set_title(fs["title"], fontsize=fs["title_fontsize"])
+
+def finish(ax, p: int, norm: str, fig_style: dict):
+    """Labels, limits, reference lines and legend of one axes."""
+    ax.set_xlabel(r"$\log_{10} h$", fontsize=fig_style["label_fontsize"])
+    ax.set_ylabel(YLAB[norm], fontsize=fig_style["label_fontsize"])
+    ax.tick_params(labelsize=fig_style["tick_labelsize"])
+    if fig_style["title"]:
+        ax.set_title(fig_style["title"], fontsize=fig_style["title_fontsize"])
     ax.grid(True, which="major", linestyle=":", linewidth=0.5, alpha=0.7)
-    if fs["xlim"] is not None:
-        ax.set_xlim(fs["xlim"])
-    if fs["ylim"] is not None:
-        ax.set_ylim(fs["ylim"])
+    if fig_style["xlim"] is not None:
+        ax.set_xlim(fig_style["xlim"])
+    if fig_style["ylim"] is not None:
+        ax.set_ylim(fig_style["ylim"])
     # The reference lines span the whole axes, so they are drawn after the
     # limits are fixed.
-    for spec in theory_specs(fs, p, norm):
+    for spec in theory_specs(fig_style, p, norm):
         add_reference_line(ax, spec)
-    ax.legend(fontsize=fs["legend_fontsize"], frameon=False,
-              loc=fs["legend_loc"], handlelength=fs["handlelength"],
-              handletextpad=fs["handletextpad"],
-              borderaxespad=fs["borderaxespad"],
-              labelspacing=fs["labelspacing"])
+    ax.legend(fontsize=fig_style["legend_fontsize"], frameon=False,
+              loc=fig_style["legend_loc"],
+              handlelength=fig_style["handlelength"],
+              handletextpad=fig_style["handletextpad"],
+              borderaxespad=fig_style["borderaxespad"],
+              labelspacing=fig_style["labelspacing"])
+
+
+def plot_one(p: int, norm: str, rkgsi, gauss):
+    fs = merged_fig_style(p, norm)
+    fig, ax = plt.subplots(figsize=fs["figsize"])
+    draw(ax, rkgsi, gauss, p, norm, fs)
+    finish(ax, p, norm, fs)
     fig.tight_layout()
 
     out = OUT_DIR / f"sinusoidal_p{p}_{norm}.png"
@@ -398,6 +440,23 @@ def plot_one(p: int, norm: str, rkgsi, gauss):
     plt.close(fig)
     return out
 
+
+def plot_combined(rkgsi, gauss, norm: str):
+    """All p of one norm in one axes, keeping only q = p - 2 of RKGSI."""
+    fs = merged_fig_style(COMBINED, norm)
+    fig, ax = plt.subplots(figsize=fs["figsize"])
+    drawn = [p for p in PS
+             if draw(ax, rkgsi, gauss, p, norm, fs, optimal_only=True)]
+    if not drawn:
+        plt.close(fig)
+        return None
+    finish(ax, drawn[-1], norm, fs)
+    fig.tight_layout()
+
+    out = OUT_DIR / f"sinusoidal_convergence_{norm}.png"
+    fig.savefig(out, dpi=DPI, bbox_inches="tight")
+    plt.close(fig)
+    return out
 
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -425,6 +484,9 @@ def main():
     for p in PS:
         for norm in NORMS:
             written.append(plot_one(p, norm, rkgsi, gauss))
+
+    for norm in NORMS:
+        written.append(plot_combined(rkgsi, gauss, norm))
 
     print("written:")
     for path in written:
