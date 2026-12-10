@@ -84,7 +84,7 @@ METHOD_PREFIX = {"RKGSI": "triangle_rkgsi", "Gauss": "triangle_gauss"}
 METHODS = tuple(METHOD_PREFIX)
 
 FIG_W = 4.0
-FIG_H = 3.6
+FIG_H = 5.5
 DPI = 300
 
 YLAB = {
@@ -179,9 +179,24 @@ FIGURE_OVERRIDES = {
     (4, "H1"): {"xlim": None, "ylim": None, "theory_lines": None},
     (4, "H2"): {"xlim": None, "ylim": None, "theory_lines": None},
     # ---- combined figure, all p of one norm -----------------------------
-    (COMBINED, "L2"): {"xlim": None, "ylim": None, "theory_lines": None},
-    (COMBINED, "H1"): {"xlim": None, "ylim": None, "theory_lines": None},
-    (COMBINED, "H2"): {"xlim": None, "ylim": None, "theory_lines": None},
+    (COMBINED, "L2"): {"xlim": (-0.70, 0.45), "ylim": (-7.78, -0.31), "theory_lines": [
+            {"p": 2, "y": 0.917, "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"p": 3, "y": 0.853, "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"p": 4, "y": 0.738, "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+        ]
+    },
+    (COMBINED, "H1"): {"xlim": (-0.70, 0.45), "ylim": (-6.62, -0.29), "theory_lines": [
+            {"p": 2, "y": 0.927, "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"p": 3, "y": 0.830, "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"p": 4, "y": 0.715, "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+        ]
+    },
+    (COMBINED, "H2"): {"xlim": (-0.70, 0.45), "ylim": (-4.78, -0.01), "theory_lines": [
+            {"p": 2, "y": 0.923, "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"p": 3, "y": 0.851, "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"p": 4, "y": 0.740, "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+        ]
+    },
 
     # Example: a single figure with three reference lines of different slope,
     # interval, height and colour.
