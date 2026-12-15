@@ -130,9 +130,28 @@ FIGURE_OVERRIDES = {
     (2, "H1"): {"xlim": None, "ylim": None, "theory_lines": None},
     (2, "H2"): {"xlim": None, "ylim": None, "theory_lines": None},
     # ---- p = 3 ----------------------------------------------------------
-    (3, "L2"): {"xlim": None, "ylim": None, "theory_lines": None},
-    (3, "H1"): {"xlim": None, "ylim": None, "theory_lines": None},
-    (3, "H2"): {"xlim": None, "ylim": None, "theory_lines": None},
+    (3, "L2"): {"xlim": (-2.03, -0.77), "ylim": (-8.79, -0.43), "theory_lines": [
+            {"slope": 5, "y": 0.686, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"slope": 4, "y": 0.646, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"slope": 2, "y": 0.872, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+    ]},
+    (3, "H1"): {"xlim": (-2.03, -0.77), "ylim": (-7.24, -0.37), "theory_lines": [
+            {"slope": 4, "y": 0.684, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"slope": 3, "y": 0.551, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"slope": 2, "y": 0.837, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+    ]},
+    (3, "H2"): {"xlim": (-2.03, -0.77), "ylim": (-3.39, -0.38), "theory_lines": [
+            {"slope": 2, "y": 0.87, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"slope": 1, "y": 0.531, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+    ]},
     # ---- p = 4 ----------------------------------------------------------
     (4, "L2"): {"xlim": (-2.0,-0.8), "ylim": (-11,-1), "theory_lines": [
             {"slope": 5, "y": 0.74, "fade": 0.5,
@@ -142,7 +161,14 @@ FIGURE_OVERRIDES = {
             {"slope": 2, "y": 0.95, "fade": 0.5,
              "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
     ]},
-    (4, "H1"): {"xlim": None, "ylim": None, "theory_lines": None},
+    (4, "H1"): {"xlim": (-2.03, -0.77), "ylim": (-7.78, -1.23), "theory_lines": [
+            {"slope": 4, "y": 0.716, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"slope": 3, "y": 0.654, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"slope": 2, "y": 0.961, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+    ]},
     (4, "H2"): {"xlim": (-2.,-0.75), "ylim": (-5.5,-1.0), "theory_lines": [
             {"slope": 3, "y": 0.90, "fade": 0.5,
              "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
