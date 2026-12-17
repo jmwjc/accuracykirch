@@ -10,8 +10,8 @@
         <mxCell id="c13" parent="1" style="text;html=1;align=right;verticalAlign=middle;fontFamily=Times New Roman;fontSize=26;" value="(a)" vertex="1">
           <mxGeometry height="30" width="64" x="330" y="533" as="geometry" />
         </mxCell>
-        <mxCell id="p0_l11" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Times New Roman;fontSize=26;fontStyle=0;points=[[0,0,1,0,0],[0,0.25,1,0,0],[0,0.5,1,0,0],[0,0.75,1,0,0],[0,1,1,0,0],[0.25,0,1,0,0],[0.25,1,1,0,0],[0.5,0,1,0,0],[0.5,1,1,0,0],[0.75,0,1,0,0],[0.75,1,1,0,0],[1,0,1,0,0],[1,0.25,1,0,0],[1,0.5,1,0,0],[1,0.75,1,0,0],[1,1,1,0,0]];connectable=0;" value="\[O(h^{2})\]" vertex="1">
-          <mxGeometry height="30.6" width="97" x="120" y="240" as="geometry" />
+        <mxCell id="p0_l11" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Times New Roman;fontSize=21;fontStyle=0;points=[[0,0,1,0,0],[0,0.25,1,0,0],[0,0.5,1,0,0],[0,0.75,1,0,0],[0,1,1,0,0],[0.25,0,1,0,0],[0.25,1,1,0,0],[0.5,0,1,0,0],[0.5,1,1,0,0],[0.75,0,1,0,0],[0.75,1,1,0,0],[1,0,1,0,0],[1,0.25,1,0,0],[1,0.5,1,0,0],[1,0.75,1,0,0],[1,1,1,0,0]];connectable=0;" value="\[O(h^{2})\]" vertex="1">
+          <mxGeometry height="24.7" width="78.3" x="129.3" y="242.9" as="geometry" />
         </mxCell>
         <mxCell id="p0_a12" edge="1" parent="1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=0.6;" value="">
           <mxGeometry relative="1" x="0.2731" as="geometry">
@@ -28,8 +28,8 @@
         <mxCell id="c15" parent="1" style="text;html=1;align=right;verticalAlign=middle;fontFamily=Times New Roman;fontSize=26;" value="(b)" vertex="1">
           <mxGeometry height="30" width="64" x="732" y="533" as="geometry" />
         </mxCell>
-        <mxCell id="p1_l11" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Times New Roman;fontSize=26;fontStyle=0;points=[[0,0,1,0,0],[0,0.25,1,0,0],[0,0.5,1,0,0],[0,0.75,1,0,0],[0,1,1,0,0],[0.25,0,1,0,0],[0.25,1,1,0,0],[0.5,0,1,0,0],[0.5,1,1,0,0],[0.75,0,1,0,0],[0.75,1,1,0,0],[1,0,1,0,0],[1,0.25,1,0,0],[1,0.5,1,0,0],[1,0.75,1,0,0],[1,1,1,0,0]];connectable=0;" value="\[O(h^{2})\]" vertex="1">
-          <mxGeometry height="30.6" width="97" x="515" y="260" as="geometry" />
+        <mxCell id="p1_l11" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Times New Roman;fontSize=21;fontStyle=0;points=[[0,0,1,0,0],[0,0.25,1,0,0],[0,0.5,1,0,0],[0,0.75,1,0,0],[0,1,1,0,0],[0.25,0,1,0,0],[0.25,1,1,0,0],[0.5,0,1,0,0],[0.5,1,1,0,0],[0.75,0,1,0,0],[0.75,1,1,0,0],[1,0,1,0,0],[1,0.25,1,0,0],[1,0.5,1,0,0],[1,0.75,1,0,0],[1,1,1,0,0]];connectable=0;" value="\[O(h^{2})\]" vertex="1">
+          <mxGeometry height="24.7" width="78.3" x="524.4" y="262.9" as="geometry" />
         </mxCell>
         <mxCell id="p1_a12" edge="1" parent="1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=0.6;" value="">
           <mxGeometry relative="1" x="0.1875" as="geometry">
@@ -46,8 +46,8 @@
         <mxCell id="c17" parent="1" style="text;html=1;align=right;verticalAlign=middle;fontFamily=Times New Roman;fontSize=26;" value="(c)" vertex="1">
           <mxGeometry height="30" width="64" x="1134" y="533" as="geometry" />
         </mxCell>
-        <mxCell id="p2_l11" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Times New Roman;fontSize=26;fontStyle=0;points=[[0,0,1,0,0],[0,0.25,1,0,0],[0,0.5,1,0,0],[0,0.75,1,0,0],[0,1,1,0,0],[0.25,0,1,0,0],[0.25,1,1,0,0],[0.5,0,1,0,0],[0.5,1,1,0,0],[0.75,0,1,0,0],[0.75,1,1,0,0],[1,0,1,0,0],[1,0.25,1,0,0],[1,0.5,1,0,0],[1,0.75,1,0,0],[1,1,1,0,0]];connectable=0;" value="\[O(h^{1})\]" vertex="1">
-          <mxGeometry height="30.6" width="99.2" x="920" y="249.99999999999997" as="geometry" />
+        <mxCell id="p2_l11" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Times New Roman;fontSize=21;fontStyle=0;points=[[0,0,1,0,0],[0,0.25,1,0,0],[0,0.5,1,0,0],[0,0.75,1,0,0],[0,1,1,0,0],[0.25,0,1,0,0],[0.25,1,1,0,0],[0.5,0,1,0,0],[0.5,1,1,0,0],[0.75,0,1,0,0],[0.75,1,1,0,0],[1,0,1,0,0],[1,0.25,1,0,0],[1,0.5,1,0,0],[1,0.75,1,0,0],[1,1,1,0,0]];connectable=0;" value="\[O(h^{1})\]" vertex="1">
+          <mxGeometry height="24.7" width="80.1" x="929.5" y="252.9" as="geometry" />
         </mxCell>
         <mxCell id="p2_a12" edge="1" parent="1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=0.7;" value="">
           <mxGeometry relative="1" x="-0.2304" as="geometry">
