@@ -135,42 +135,60 @@ THEORY_LINE = [
 # DEFAULT_FIG_STYLE field can be overridden, and "series" overrides one curve at
 # a time.  A None value means "automatic".
 FIGURE_OVERRIDES = {
-    # ---- p = 2 ----------------------------------------------------------
-    (2, "L2"): {"xlim": None, "ylim": None, "theory_lines": None},
-    (2, "H1"): {"xlim": None, "ylim": None, "theory_lines": None},
-    (2, "H2"): {"xlim": None, "ylim": None, "theory_lines": None},
-    # ---- p = 3 ----------------------------------------------------------
-    (3, "L2"): {"xlim": None, "ylim": None, "theory_lines": None},
-    (3, "H1"): {"xlim": None, "ylim": None, "theory_lines": None},
-    (3, "H2"): {"xlim": None, "ylim": None, "theory_lines": None},
-    # ---- p = 4 ----------------------------------------------------------
-    (4, "L2"): {"xlim": None, "ylim": None, "theory_lines": None},
-    (4, "H1"): {"xlim": None, "ylim": None, "theory_lines": None},
-    (4, "H2"): {"xlim": None, "ylim": None, "theory_lines": None},
-
-    # Example: a single figure with three reference lines of different slope,
-    # interval, height and colour.
-    #
-    # (3, "H2"): {
-    #     "xlim": (-0.5, 0.5),
-    #     "ylim": (-3.0, -0.5),
-    #     "title": r"$p = 3$",
-    #     "title_fontsize": 12,
-    #     "label_fontsize": 12,
-    #     "tick_labelsize": 11,
-    #     "linewidth": 2.0,
-    #     "markersize": 7.0,
-    #     "markeredgewidth": 1.4,
-    #     "series": {"RKGSI_q0": {"color": "red", "linestyle": "--",
-    #                             "linewidth": 1.0, "markersize": 4.0},
-    #                "GI": {"marker": "P"}},
-    #     "theory_lines": [
-    #         {"slope": 1, "y": 0.95, "fade": 0.4,
-    #          "style": {"color": "red", "linestyle": ":"}},
-    #         {"p": 2, "y": 0.80, "fade": 0.7},
-    #         {"y": 0.50, "style": {"linewidth": 2.0}},
-    #     ],
-    # },
+    (2, "L2"): {"xlim": (-1.08, 0.17), "ylim": (-3.63, -0.49), "theory_lines": [
+            {"slope": 2, "y": 0.901, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+    ]},
+    (2, "H1"): {"xlim": (-1.08, 0.17), "ylim": (-3.56, -0.41), "theory_lines": [
+            {"slope": 2, "y": 0.885, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+    ]},
+    (2, "H2"): {"xlim": (-1.08, 0.17), "ylim": (-1.93, 0.06), "theory_lines": [
+            {"slope": 1, "y": 0.803, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+    ]},
+    (3, "L2"): {"xlim": (-1.08, 0.17), "ylim": (-8.40, -0.26), "theory_lines": [
+            {"slope": 2, "y": 0.894, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"slope": 4, "y": 0.715, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+    ]},
+    (3, "H1"): {"xlim": (-1.08, 0.17), "ylim": (-7.20, -0.23), "theory_lines": [
+            {"slope": 2, "y": 0.876, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"slope": 3, "y": 0.701, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+    ]},
+    (3, "H2"): {"xlim": (-1.08, 0.17), "ylim": (-3.07, -0.01), "theory_lines": [
+            {"slope": 1, "y": 0.733, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"slope": 2, "y": 0.857, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+    ]},
+    (4, "L2"): {"xlim": (-1.08, 0.17), "ylim": (-13.20, -0.63), "theory_lines": [
+            {"slope": 2, "y": 0.967, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"slope": 4, "y": 0.795, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"slope": 5, "y": 0.706, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+    ]},
+    (4, "H1"): {"xlim": (-1.08, 0.17), "ylim": (-12.78, 0.81), "theory_lines": [
+            {"slope": 2, "y": 0.950, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"slope": 3, "y": 0.710, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"slope": 4, "y": 0.640, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+    ]},
+    (4, "H2"): {"xlim": (-1.08, 0.17), "ylim": (-11.72, 2.11), "theory_lines": [
+            {"slope": 1, "y": 0.950, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"slope": 2, "y": 0.708, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+            {"slope": 3, "y": 0.632, "fade": 0.5,
+             "style": {"color": "black", "linestyle": "--", "linewidth": 1.0}},
+    ]},
 }
 
 # Base styles of the RKGSI curves.  The labels are formatted with the p of the
@@ -350,7 +368,7 @@ def plot_one(p: int, norm: str, rkgsi, gauss):
         st = merged_series_style(RKGSI_STYLES[sid], fs, sid)
         x = [math.log10(r["h"]) for r in pts]
         y = [math.log10(r[norm]) for r in pts]
-        ax.plot(x, y, label=st["label"].format(p=p, q=q), color=st["color"],
+        ax.plot(x, y, label=st["label"].format(p=p, q=q + 2), color=st["color"],
                 linestyle=st["linestyle"], marker=st["marker"],
                 markersize=st.get("markersize", fs["markersize"]),
                 markeredgewidth=st.get("markeredgewidth",
