@@ -226,7 +226,7 @@ function run_case(p::Int, q::Int, ndiv::Int)
     h = sqrt(4.0*A_total/(sqrt(3.0)*nₑ))
 
     support = support_ratio(p)*h
-    αw = 1.0e3 * D / h^3
+    αw = 1.0e4 * D / h^3
     push!(nodes, :s₁ => fill(support, nʷ),
                  :s₂ => fill(support, nʷ),
                  :s₃ => fill(support, nʷ))
